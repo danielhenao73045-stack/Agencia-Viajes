@@ -41,8 +41,7 @@ Main {
 
         try {
             if (laAgencia == null) {
-                // El binario es el formato principal porque conserva todas las
-                // relaciones entre objetos. El JSON queda como respaldo legible.
+
                 if (new File("agencia.dat").exists()) {
                     laAgencia = almacen.cargar();
                 } else if (new File("agencia.json").exists()) {
@@ -65,13 +64,11 @@ Main {
         }
 
         if (laAgencia != null) {
-            // Primero el binario: es el que no debe fallar nunca.
             try {
                 almacen.guardar(laAgencia);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            // El JSON va aparte: si falla, no se pierde lo ya guardado en el binario.
             try {
                 almacenJson.guardar(laAgencia);
             } catch (Throwable e) {
@@ -79,4 +76,6 @@ Main {
             }
         }
     }
-}//PUTO
+}
+
+
