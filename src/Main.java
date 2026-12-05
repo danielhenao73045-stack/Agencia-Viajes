@@ -79,7 +79,4 @@ Main {
             }
         }
     }
-}
-
-void main() {
-}
+}//PUTO
