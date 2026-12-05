@@ -1,0 +1,315 @@
+{
+  "id": 2404,
+  "nombre": "Agencia JD",
+  "misUsuarios": [
+    {
+      "id": 1,
+      "nombre": "Jaco",
+      "telefono": "3143246861",
+      "correo": "jj@gmail.com"
+    },
+    {
+      "id": 2,
+      "nombre": "Daniel",
+      "telefono": "3013555881",
+      "correo": "dd@gmail.com"
+    },
+    {
+      "id": 3,
+      "nombre": "M",
+      "telefono": "31402068998",
+      "correo": "mm@gmail.com"
+    }
+  ],
+  "misHoteles": [
+    {
+      "id": 14,
+      "nombre": "Dmorgan",
+      "direccion": "7",
+      "estrellas": 5.0,
+      "miscarros": [
+        {
+          "marca": "Renault",
+          "modelo": "2015",
+          "id": 15,
+          "placa": "0802",
+          "capacidad": 5,
+          "misServicios": []
+        }
+      ],
+      "mishabitaciones": [
+        {
+          "id": 1,
+          "numero": 5,
+          "capacidad": 4,
+          "tipo": "Corriente",
+          "precioNoche": 300000.0,
+          "misReservas": [
+            {
+              "costo": 200000.0,
+              "fechaEntrada": "2026-12-07T08:00:00",
+              "fechaSalida": "2026-12-13T04:00:00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "misPlanes": [
+    {
+      "id": 1,
+      "nombre": "Viaje-Manizales",
+      "personalizado": false,
+      "misPlanActividades": [
+        {
+          "orden": 1,
+          "fecha": "2026-12-06T04:00:00",
+          "horaProgramada": "05:00"
+        }
+      ],
+      "misPlanesContratados": [
+        {
+          "costo": 50000.0,
+          "fechaContratacion": "2026-12-07T09:00:00"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "nombre": "Caminata",
+      "personalizado": false,
+      "misPlanActividades": [],
+      "misPlanesContratados": []
+    }
+  ],
+  "misAerolineas": [
+    {
+      "id": 101,
+      "nombre": "Avianca",
+      "misAeronaves": [
+        {
+          "modelo": "BOING",
+          "id": 14,
+          "placa": "0314",
+          "capacidad": 25,
+          "misServicios": [
+            {
+              "id": 1,
+              "fechaInicio": "2026-12-06T04:00:00",
+              "fechaFin": "2026-12-06T05:00:00",
+              "costo": 200000.0,
+              "misItinerariosTransporte": [
+                {
+                  "id": 1,
+                  "orden": "1",
+                  "misReservas": [
+                    {
+                      "costo": 200000.0,
+                      "fechaEntrada": "2026-12-07T08:00:00",
+                      "fechaSalida": "2026-12-13T04:00:00"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "misMunicipios": [
+    {
+      "id": 404,
+      "nombre": "Chinchina",
+      "departamento": "Caldas",
+      "misactividadesTuristicas": [
+        {
+          "id": 1,
+          "nombre": "Pajaros",
+          "descripcion": "Ver-Pajaros",
+          "misPlanActividades": [
+            {
+              "orden": 1,
+              "fecha": "2026-12-06T04:00:00",
+              "horaProgramada": "05:00"
+            }
+          ],
+          "misAsignaciones": [
+            {
+              "fecha": "2026-12-06T05:00:00",
+              "horario": "6:00-8:00"
+            }
+          ]
+        }
+      ],
+      "misMunicipios": [],
+      "misHoteles": [],
+      "misTrayectos": [
+        {
+          "id": 1,
+          "distanciaKm": 174,
+          "misServiciosTransporte": [
+            {
+              "id": 1,
+              "fechaInicio": "2026-12-06T04:00:00",
+              "fechaFin": "2026-12-06T05:00:00",
+              "costo": 200000.0,
+              "misItinerariosTransporte": [
+                {
+                  "id": 1,
+                  "orden": "1",
+                  "misReservas": [
+                    {
+                      "costo": 200000.0,
+                      "fechaEntrada": "2026-12-07T08:00:00",
+                      "fechaSalida": "2026-12-13T04:00:00"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "misItinerariosTransporte": [
+            {
+              "id": 1,
+              "orden": "1",
+              "misReservas": [
+                {
+                  "costo": 200000.0,
+                  "fechaEntrada": "2026-12-07T08:00:00",
+                  "fechaSalida": "2026-12-13T04:00:00"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "nombre": "Bogota",
+      "departamento": "Cundinamarca",
+      "misactividadesTuristicas": [],
+      "misMunicipios": [],
+      "misHoteles": [],
+      "misTrayectos": []
+    }
+  ],
+  "misTrayectos": [
+    {
+      "id": 1,
+      "distanciaKm": 174,
+      "misServiciosTransporte": [
+        {
+          "id": 1,
+          "fechaInicio": "2026-12-06T04:00:00",
+          "fechaFin": "2026-12-06T05:00:00",
+          "costo": 200000.0,
+          "misItinerariosTransporte": [
+            {
+              "id": 1,
+              "orden": "1",
+              "misReservas": [
+                {
+                  "costo": 200000.0,
+                  "fechaEntrada": "2026-12-07T08:00:00",
+                  "fechaSalida": "2026-12-13T04:00:00"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "misItinerariosTransporte": [
+        {
+          "id": 1,
+          "orden": "1",
+          "misReservas": [
+            {
+              "costo": 200000.0,
+              "fechaEntrada": "2026-12-07T08:00:00",
+              "fechaSalida": "2026-12-13T04:00:00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "misServiciosTransporte": [
+    {
+      "id": 1,
+      "fechaInicio": "2026-12-06T04:00:00",
+      "fechaFin": "2026-12-06T05:00:00",
+      "costo": 200000.0,
+      "misItinerariosTransporte": [
+        {
+          "id": 1,
+          "orden": "1",
+          "misReservas": [
+            {
+              "costo": 200000.0,
+              "fechaEntrada": "2026-12-07T08:00:00",
+              "fechaSalida": "2026-12-13T04:00:00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "misActividades": [
+    {
+      "id": 1,
+      "nombre": "Pajaros",
+      "descripcion": "Ver-Pajaros",
+      "misPlanActividades": [
+        {
+          "orden": 1,
+          "fecha": "2026-12-06T04:00:00",
+          "horaProgramada": "05:00"
+        }
+      ],
+      "misAsignaciones": [
+        {
+          "fecha": "2026-12-06T05:00:00",
+          "horario": "6:00-8:00"
+        }
+      ]
+    }
+  ],
+  "misViajes": [
+    {
+      "id": 1,
+      "fechaInicio": "2026-12-07T05:00:00",
+      "fechaFin": "2026-12-13T05:00:00",
+      "misItinerariosTransporte": [
+        {
+          "id": 1,
+          "orden": "1",
+          "misReservas": [
+            {
+              "costo": 200000.0,
+              "fechaEntrada": "2026-12-07T08:00:00",
+              "fechaSalida": "2026-12-13T04:00:00"
+            }
+          ]
+        }
+      ],
+      "misParticipantes": [
+        {
+          "id": 101,
+          "rol": "Titular"
+        },
+        {
+          "id": 3,
+          "rol": "Amigo"
+        }
+      ],
+      "misPlanesContratados": [
+        {
+          "costo": 50000.0,
+          "fechaContratacion": "2026-12-07T09:00:00"
+        }
+      ]
+    }
+  ]
+}
