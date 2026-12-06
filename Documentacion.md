@@ -1,3 +1,4 @@
+*/
 # Documentación técnica — Agencia de Viajes
 
 ## 1. Propósito y alcance
@@ -113,7 +114,7 @@ Clase abstracta serializable con:
 - `correo`
 
 ```java
-public abstract class Usuario implements Serializable
+public abstract class Usuario implements Serializable{}
 ```
 
 ### `Cliente`
@@ -121,7 +122,7 @@ public abstract class Usuario implements Serializable
 Hereda de `Usuario` y contiene:
 
 ```java
-LinkedList<Participante> misParticipantes
+LinkedList<Participante> misParticipantes;
 ```
 
 Representa a una persona que participa en uno o varios viajes.
@@ -464,8 +465,8 @@ En el código actual todos retornan cero. Los reportes calculan directamente a p
 Una variable puede ser:
 
 ```java
-Usuario usuario = new Cliente(...);
-Usuario usuario = new Guia(...);
+Usuario usuario = new Cliente();
+Usuario usuario = new Guia();
 ```
 
 La colección es `LinkedList<Usuario>`, pero almacena diferentes subtipos.
@@ -473,13 +474,8 @@ La colección es `LinkedList<Usuario>`, pero almacena diferentes subtipos.
 El código usa `instanceof` para distinguirlos:
 
 ```java
-if (usuario instanceof Cliente) {
-    ...
-}
-
-if (usuario instanceof Guia) {
-    ...
-}
+// if (usuario instanceof Cliente) {}
+// if (usuario instanceof Guia) {}
 ```
 
 Esto permite ejecutar comportamiento específico sin duplicar toda la colección.
@@ -494,7 +490,7 @@ Una referencia tipo `Vehiculo` puede contener:
 Cuando se llama:
 
 ```java
-vehiculo.getTipoTransporte()
+// vehiculo.getTipoTransporte();
 ```
 
 Java ejecuta la implementación correspondiente a la clase real.
@@ -610,7 +606,7 @@ Evita duplicar viajes mediante `!respuesta.contains(actual)`.
 Método:
 
 ```java
-public double reporte1()
+public double reporte1(){}
 ```
 
 Procedimiento:
@@ -626,7 +622,7 @@ Procedimiento:
 Resultado:
 
 ```java
-sumaActividades / totalPlanes
+//sumaActividades / totalPlanes
 ```
 
 Si no hay planes, devuelve `0`.
@@ -636,7 +632,7 @@ Si no hay planes, devuelve `0`.
 Método:
 
 ```java
-public double reporte2(int idAerolinea)
+public double reporte2(int idAerolinea);
 ```
 
 Procedimiento:
@@ -653,7 +649,7 @@ Procedimiento:
 Método:
 
 ```java
-public int reporte3(String nombreActividad)
+public int reporte3(String nombreActividad){}
 ```
 
 Procedimiento:
@@ -671,7 +667,7 @@ La comparación del nombre no distingue mayúsculas y minúsculas.
 Método:
 
 ```java
-public double reporte4(int idCliente)
+public double reporte4(int idCliente);
 ```
 
 Procedimiento:
@@ -690,7 +686,7 @@ Aunque la descripción menciona “vuelos”, el filtro es exclusivamente `Aeron
 Método:
 
 ```java
-public LinkedList<Hotel> reporte5()
+public LinkedList<Hotel> reporte5(){}
 ```
 
 Procedimiento:
@@ -707,7 +703,7 @@ Procedimiento:
 Método:
 
 ```java
-public double reporte6()
+public double reporte6(){}
 ```
 
 Procedimiento:
@@ -724,7 +720,7 @@ Procedimiento:
 Método:
 
 ```java
-public int reporte7()
+public int reporte7(){}
 ```
 
 Procedimiento:
@@ -740,7 +736,7 @@ Procedimiento:
 Método:
 
 ```java
-public int reporte8(int idAerolinea, int idMunicipio)
+public int reporte8(int idAerolinea, int idMunicipio){}
 ```
 
 Procedimiento:
@@ -758,7 +754,7 @@ Las dos condiciones pueden cumplirse en viajes diferentes.
 Método:
 
 ```java
-public double reporte9(int idViaje)
+public double reporte9(int idViaje){}
 ```
 
 Procedimiento:
@@ -776,7 +772,7 @@ No diferencia entre transporte aéreo y terrestre.
 Método:
 
 ```java
-public LinkedList<Plan> reporte10(String nombreActividad)
+public LinkedList<Plan> reporte10(String nombreActividad){}
 ```
 
 Procedimiento:
@@ -792,7 +788,7 @@ Procedimiento:
 Método:
 
 ```java
-public double reporte11()
+public double reporte11(){}
 ```
 
 Procedimiento:
@@ -809,7 +805,7 @@ El resultado representa reservas totales por hotel distinto, no reservas medias 
 Método:
 
 ```java
-public int reporte12()
+public int reporte12(){}
 ```
 
 Procedimiento:
@@ -956,7 +952,7 @@ Para completar el dominio deberían calcular:
 Las implementaciones de `getFechaInicio()` y `getFechaFin()` no utilizan las fechas reales:
 
 ```java
-return null;
+//return null;
 ```
 
 Esto impide que `seCruzaCon()` funcione correctamente.
@@ -966,7 +962,7 @@ Esto impide que `seCruzaCon()` funcione correctamente.
 El deserializador requiere construir objetos mediante un constructor vacío:
 
 ```java
-clase.getDeclaredConstructor()
+//clase.getDeclaredConstructor(){}
 ```
 
 Sin embargo, muchas clases solo poseen constructores con parámetros.
@@ -1018,10 +1014,12 @@ Sería recomendable separar:
 Usar `try-with-resources` reduciría fugas de recursos:
 
 ```java
-try (BufferedWriter writer =
+/*try (BufferedWriter writer =
          Files.newBufferedWriter(...)) {
     gson.toJson(documento, writer);
 }
+
+ */
 ```
 
 ## 18. Ejecución
@@ -1070,3 +1068,4 @@ Los datos se leen y escriben desde el directorio desde el cual se ejecuta Java.
 - Separar lógica de negocio de la capa de consola.
 - Añadir mensajes de error más específicos.
 - Crear una clase de reporte independiente de `VistaReportes`.
+*/

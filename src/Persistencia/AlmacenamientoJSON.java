@@ -27,15 +27,17 @@ public class AlmacenamientoJSON implements Almacenamiento {
 
     @Override
     public void guardar(Agencia laAgencia) throws Exception {
-        JsonObject documento = this.serializarAgencia(laAgencia);
-        Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+        Gson gson = this.crearGsonLegible();
 
         Path rutaTemporal = Paths.get(this.temporal);
         try {
             BufferedWriter writer = Files.newBufferedWriter(rutaTemporal, StandardCharsets.UTF_8);
-            gson.toJson(documento, writer);
-            writer.close();
-        } catch (Exception e) {
+            try {
+                gson.toJson(laAgencia, writer);
+            } finally {
+                writer.close();
+            }
+        } catch (Exception | StackOverflowError e) {
             Files.deleteIfExists(rutaTemporal);
             throw e;
         }
@@ -327,6 +329,39 @@ public class AlmacenamientoJSON implements Almacenamiento {
                 .registerTypeAdapter(LocalDateTime.class, adaptadorFecha)
                 .registerTypeAdapter(Usuario.class, adaptadorUsuario)
                 .registerTypeAdapter(Vehiculo.class, adaptadorVehiculo)
+                .create();
+    }
+
+    // Mismo Gson de crearGsonSimple() (misma estrategia de exclusion), con salida ordenada
+    // y fechas en formato ISO. Es el que escribe agencia.json; cargar() ya sabe leerlo.
+    private Gson crearGsonLegible() {
+        ExclusionStrategy estrategia = new ExclusionStrategy() {
+            @Override
+            public boolean shouldSkipField(FieldAttributes f) {
+                return esReferenciaInversa(f.getName());
+            }
+
+            @Override
+            public boolean shouldSkipClass(Class<?> clazz) {
+                return false;
+            }
+        };
+
+        JsonSerializer<LocalDateTime> serializadorFecha = new JsonSerializer<LocalDateTime>() {
+            @Override
+            public JsonElement serialize(LocalDateTime fecha, Type typeOfSrc, JsonSerializationContext context) {
+                if (fecha == null) {
+                    return JsonNull.INSTANCE;
+                }
+                return new JsonPrimitive(fecha.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+            }
+        };
+
+        return new GsonBuilder()
+                .setPrettyPrinting()
+                .disableHtmlEscaping()
+                .addSerializationExclusionStrategy(estrategia)
+                .registerTypeAdapter(LocalDateTime.class, serializadorFecha)
                 .create();
     }
 }
