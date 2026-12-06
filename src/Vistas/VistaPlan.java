@@ -18,8 +18,7 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println();
-                System.out.println("--- Planes y Actividades Turisticas ---");
+                System.out.println("\n--- Planes y Actividades Turisticas ---");
                 System.out.println("1. Gestionar Actividades Turisticas");
                 System.out.println("2. Gestionar Planes");
                 System.out.println("3. Gestionar Actividades de un Plan");
@@ -53,8 +52,7 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println();
-                System.out.println("--- Actividades Turisticas ---");
+                System.out.println("\n--- Actividades Turisticas ---");
                 System.out.println("1. Listar actividades");
                 System.out.println("2. Buscar actividad");
                 System.out.println("3. Crear actividad");
@@ -131,7 +129,12 @@ public class VistaPlan {
             Municipio muni = this.laAgencia.buscarMunicipio(idMuni);
             if (muni != null) {
                 nueva.setMiMunicipio(muni);
-                muni.getMisactividadesTuristicas().add(nueva);
+                if (muni.getMisactividadesTuristicas() == null) {
+                    muni.setMisactividadesTuristicas(new java.util.LinkedList<>());
+                }
+                if (!muni.getMisactividadesTuristicas().contains(nueva)) {
+                    muni.getMisactividadesTuristicas().add(nueva);
+                }
             } else {
                 System.out.println("Municipio no encontrado, la actividad se crea sin municipio");
             }
@@ -182,8 +185,7 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println();
-                System.out.println("--- Planes ---");
+                System.out.println("\n--- Planes ---");
                 System.out.println("1. Listar planes");
                 System.out.println("2. Buscar plan");
                 System.out.println("3. Crear plan");
@@ -259,8 +261,7 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println();
-                System.out.println("--- Actividades del plan " + elPlan.getNombre() + " ---");
+                System.out.println("\n--- Actividades del plan " + elPlan.getNombre() + " ---");
                 System.out.println("1. Listar actividades del plan");
                 System.out.println("2. Agregar actividad al plan");
                 System.out.println("3. Actualizar actividad del plan");
@@ -292,8 +293,18 @@ public class VistaPlan {
                         PlanActividad nueva = new PlanActividad(orden, fecha, hora);
                         nueva.setMiPlan(elPlan);
                         nueva.setMiActividadTuristica(actividad);
-                        elPlan.getMisPlanActividades().add(nueva);
-                        actividad.getMisPlanActividades().add(nueva);
+                        if (elPlan.getMisPlanActividades() == null) {
+                            elPlan.setMisPlanActividades(new java.util.LinkedList<>());
+                        }
+                        if (!elPlan.getMisPlanActividades().contains(nueva)) {
+                            elPlan.getMisPlanActividades().add(nueva);
+                        }
+                        if (actividad.getMisPlanActividades() == null) {
+                            actividad.setMisPlanActividades(new java.util.LinkedList<>());
+                        }
+                        if (!actividad.getMisPlanActividades().contains(nueva)) {
+                            actividad.getMisPlanActividades().add(nueva);
+                        }
                     }
                 } else if (opcion == 3) {
                     this.actualizarPlanActividad(lector, elPlan);
@@ -304,7 +315,7 @@ public class VistaPlan {
                     if (encontrada == null) {
                         System.out.println("Actividad del plan no encontrada");
                     } else {
-                        this.laAgencia.eliminarPlanActividad(encontrada);
+                        elPlan.eliminarPlanActividad(encontrada);
                     }
                 } else if (opcion == 0) {
                     bandera = false;
@@ -362,11 +373,16 @@ public class VistaPlan {
         pa.setFecha(fecha);
         pa.setHoraProgramada(hora);
         if (nueva != null) {
-            if (pa.getMiActividadTuristica() != null) {
+            if (pa.getMiActividadTuristica() != null && pa.getMiActividadTuristica().getMisPlanActividades() != null) {
                 pa.getMiActividadTuristica().getMisPlanActividades().remove(pa);
             }
             pa.setMiActividadTuristica(nueva);
-            nueva.getMisPlanActividades().add(pa);
+            if (nueva.getMisPlanActividades() == null) {
+                nueva.setMisPlanActividades(new java.util.LinkedList<>());
+            }
+            if (!nueva.getMisPlanActividades().contains(pa)) {
+                nueva.getMisPlanActividades().add(pa);
+            }
         }
         System.out.println("Actividad del plan actualizada");
     }
@@ -377,8 +393,7 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println();
-                System.out.println("--- Asignacion de Guias ---");
+                System.out.println("\n--- Asignacion de Guias ---");
                 System.out.println("1. Listar asignaciones");
                 System.out.println("2. Asignar guia a actividad");
                 System.out.println("3. Actualizar asignacion");
@@ -412,8 +427,18 @@ public class VistaPlan {
                         AsignacionTour nueva = new AsignacionTour(fecha, horario);
                         nueva.setMiGuia(guia);
                         nueva.setMiActividadTuristica(actividad);
-                        guia.agregarAsignacion(nueva);
-                        actividad.getMisAsignaciones().add(nueva);
+                        if (guia.getMisAsignaciones() == null) {
+                            guia.setMisAsignaciones(new java.util.LinkedList<>());
+                        }
+                        if (!guia.getMisAsignaciones().contains(nueva)) {
+                            guia.getMisAsignaciones().add(nueva);
+                        }
+                        if (actividad.getMisAsignaciones() == null) {
+                            actividad.setMisAsignaciones(new java.util.LinkedList<>());
+                        }
+                        if (!actividad.getMisAsignaciones().contains(nueva)) {
+                            actividad.getMisAsignaciones().add(nueva);
+                        }
                     }
                 } else if (opcion == 3) {
                     this.actualizarAsignacion(lector);
@@ -489,11 +514,16 @@ public class VistaPlan {
         asig.setFecha(fecha);
         asig.setHorario(horario);
         if (nueva != null) {
-            if (asig.getMiActividadTuristica() != null) {
+            if (asig.getMiActividadTuristica() != null && asig.getMiActividadTuristica().getMisAsignaciones() != null) {
                 asig.getMiActividadTuristica().getMisAsignaciones().remove(asig);
             }
             asig.setMiActividadTuristica(nueva);
-            nueva.getMisAsignaciones().add(asig);
+            if (nueva.getMisAsignaciones() == null) {
+                nueva.setMisAsignaciones(new java.util.LinkedList<>());
+            }
+            if (!nueva.getMisAsignaciones().contains(asig)) {
+                nueva.getMisAsignaciones().add(asig);
+            }
         }
         System.out.println("Asignacion actualizada");
     }
@@ -503,7 +533,14 @@ public class VistaPlan {
         if (asig == null) {
             return;
         }
-        this.laAgencia.eliminarAsignacion(asig);
+        if (asig.getMiGuia() != null && asig.getMiGuia().getMisAsignaciones() != null) {
+            asig.getMiGuia().getMisAsignaciones().remove(asig);
+        }
+        if (asig.getMiActividadTuristica() != null && asig.getMiActividadTuristica().getMisAsignaciones() != null) {
+            asig.getMiActividadTuristica().getMisAsignaciones().remove(asig);
+        }
+        asig.setMiGuia(null);
+        asig.setMiActividadTuristica(null);
         System.out.println("Asignacion eliminada");
     }
 

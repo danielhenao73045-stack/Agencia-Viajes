@@ -20,6 +20,21 @@ public class ItinerarioTransporte implements Serializable {
         this.misReservas = new LinkedList<>();
     }
 
+    public boolean eliminarReserva(ReservaHabitacion r) {
+        if (r == null) {
+            return false;
+        }
+        if (r.getMiHabitacion() != null && r.getMiHabitacion().getMisReservas() != null) {
+            r.getMiHabitacion().getMisReservas().remove(r);
+        }
+        r.setMiHabitacion(null);
+        r.setMiItinerarioTransporte(null);
+        if (this.misReservas == null) {
+            return false;
+        }
+        return this.misReservas.remove(r);
+    }
+
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public String getOrden() { return orden; }

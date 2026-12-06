@@ -1,6 +1,7 @@
 package Modelos;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.LinkedList;
 
 public class Agencia implements Serializable {
@@ -58,6 +59,117 @@ public class Agencia implements Serializable {
         return null;
     }
 
+    public boolean eliminarReserva(ReservaHabitacion r) {
+        if (r == null) {
+            return false;
+        }
+        if (r.getMiItinerarioTransporte() != null && r.getMiItinerarioTransporte().getMisReservas() != null) {
+            r.getMiItinerarioTransporte().getMisReservas().remove(r);
+        }
+        if (r.getMiHabitacion() != null && r.getMiHabitacion().getMisReservas() != null) {
+            r.getMiHabitacion().getMisReservas().remove(r);
+        }
+        r.setMiHabitacion(null);
+        r.setMiItinerarioTransporte(null);
+        return true;
+    }
+
+    public boolean eliminarTramo(ItinerarioTransporte it) {
+        if (it == null) {
+            return false;
+        }
+        if (it.getMisReservas() != null) {
+            for (ReservaHabitacion r : new LinkedList<>(it.getMisReservas())) {
+                this.eliminarReserva(r);
+            }
+        }
+        if (it.getMiViaje() != null && it.getMiViaje().getMisItinerariosTransporte() != null) {
+            it.getMiViaje().getMisItinerariosTransporte().remove(it);
+        }
+        if (it.getMiTrayecto() != null && it.getMiTrayecto().getMisItinerariosTransporte() != null) {
+            it.getMiTrayecto().getMisItinerariosTransporte().remove(it);
+        }
+        if (it.getMiServicioTransporte() != null && it.getMiServicioTransporte().getMisItinerariosTransporte() != null) {
+            it.getMiServicioTransporte().getMisItinerariosTransporte().remove(it);
+        }
+        it.setMiViaje(null);
+        it.setMiTrayecto(null);
+        it.setMiServicioTransporte(null);
+        return true;
+    }
+
+    public boolean eliminarParticipante(Participante p) {
+        if (p == null) {
+            return false;
+        }
+        if (p.getMiViaje() != null && p.getMiViaje().getMisParticipantes() != null) {
+            p.getMiViaje().getMisParticipantes().remove(p);
+        }
+        if (p.getMiCliente() != null && p.getMiCliente().getMisParticipantes() != null) {
+            p.getMiCliente().getMisParticipantes().remove(p);
+        }
+        p.setMiCliente(null);
+        p.setMiViaje(null);
+        return true;
+    }
+
+    public boolean eliminarPlanContratado(PlanContratado pc) {
+        if (pc == null) {
+            return false;
+        }
+        if (pc.getMiViaje() != null && pc.getMiViaje().getMisPlanesContratados() != null) {
+            pc.getMiViaje().getMisPlanesContratados().remove(pc);
+        }
+        if (pc.getMiPlan() != null && pc.getMiPlan().getMisPlanesContratados() != null) {
+            pc.getMiPlan().getMisPlanesContratados().remove(pc);
+        }
+        pc.setMiViaje(null);
+        pc.setMiPlan(null);
+        return true;
+    }
+
+    public boolean eliminarAsignacion(AsignacionTour a) {
+        if (a == null) {
+            return false;
+        }
+        if (a.getMiGuia() != null && a.getMiGuia().getMisAsignaciones() != null) {
+            a.getMiGuia().getMisAsignaciones().remove(a);
+        }
+        if (a.getMiActividadTuristica() != null && a.getMiActividadTuristica().getMisAsignaciones() != null) {
+            a.getMiActividadTuristica().getMisAsignaciones().remove(a);
+        }
+        a.setMiGuia(null);
+        a.setMiActividadTuristica(null);
+        return true;
+    }
+
+    public boolean eliminarPlanActividad(PlanActividad pa) {
+        if (pa == null) {
+            return false;
+        }
+        if (pa.getMiPlan() != null && pa.getMiPlan().getMisPlanActividades() != null) {
+            pa.getMiPlan().getMisPlanActividades().remove(pa);
+        }
+        if (pa.getMiActividadTuristica() != null && pa.getMiActividadTuristica().getMisPlanActividades() != null) {
+            pa.getMiActividadTuristica().getMisPlanActividades().remove(pa);
+        }
+        pa.setMiPlan(null);
+        pa.setMiActividadTuristica(null);
+        return true;
+    }
+
+    public Cliente crearCliente(int id, String nombre, String telefono, String correo) {
+        Cliente nuevo = new Cliente(id, nombre, telefono, correo);
+        this.agregarUsuario(nuevo);
+        return nuevo;
+    }
+
+    public Guia crearGuia(int id, String nombre, String telefono, String correo, String especialidad, String idiomas) {
+        Guia nuevo = new Guia(id, nombre, telefono, correo, especialidad, idiomas);
+        this.agregarUsuario(nuevo);
+        return nuevo;
+    }
+
     public void agregarUsuario(Usuario nuevo) {
         asegurarListasInicializadas();
         if (nuevo != null && !this.misUsuarios.contains(nuevo)) {
@@ -76,8 +188,20 @@ public class Agencia implements Serializable {
         return respuesta;
     }
 
+    public boolean actualizarUsuario(int id, String nuevoNombre, String nuevoTelefono, String nuevoCorreo) {
+        Usuario encontrado = this.buscarUsuario(id);
+        if (encontrado == null) {
+            return false;
+        }
+        encontrado.setNombre(nuevoNombre);
+        encontrado.setTelefono(nuevoTelefono);
+        encontrado.setCorreo(nuevoCorreo);
+        return true;
+    }
+
     public boolean eliminarUsuario(Usuario viejo) {
         asegurarListasInicializadas();
+        if (viejo == null) return false;
         if (viejo instanceof Cliente) {
             Cliente cliente = (Cliente) viejo;
             if (cliente.getMisParticipantes() != null) {
@@ -94,6 +218,21 @@ public class Agencia implements Serializable {
             }
         }
         return this.misUsuarios.remove(viejo);
+    }
+
+    public Hotel crearHotel(int id, String nombre, String direccion, double estrellas, Municipio municipio) {
+        Hotel nuevo = new Hotel(id, nombre, direccion, estrellas);
+        if (municipio != null) {
+            nuevo.setMiMunicipio(municipio);
+            if (municipio.getMisHoteles() == null) {
+                municipio.setMisHoteles(new LinkedList<>());
+            }
+            if (!municipio.getMisHoteles().contains(nuevo)) {
+                municipio.getMisHoteles().add(nuevo);
+            }
+        }
+        this.agregarHotel(nuevo);
+        return nuevo;
     }
 
     public void agregarHotel(Hotel nuevo) {
@@ -114,9 +253,31 @@ public class Agencia implements Serializable {
         return respuesta;
     }
 
+    public boolean actualizarHotel(int id, String nuevoNombre, String nuevaDireccion, double nuevasEstrellas) {
+        Hotel encontrado = this.buscarHotel(id);
+        if (encontrado == null) {
+            return false;
+        }
+        encontrado.setNombre(nuevoNombre);
+        encontrado.setDireccion(nuevaDireccion);
+        encontrado.setEstrellas(nuevasEstrellas);
+        return true;
+    }
+
     public boolean eliminarHotel(Hotel viejo) {
         asegurarListasInicializadas();
+        if (viejo == null) return false;
+        if (viejo.getMiMunicipio() != null && viejo.getMiMunicipio().getMisHoteles() != null) {
+            viejo.getMiMunicipio().getMisHoteles().remove(viejo);
+        }
+        viejo.setMiMunicipio(null);
         return this.misHoteles.remove(viejo);
+    }
+
+    public Plan crearPlan(int id, String nombre, boolean personalizado) {
+        Plan nuevo = new Plan(id, nombre, personalizado);
+        this.agregarPlan(nuevo);
+        return nuevo;
     }
 
     public void agregarPlan(Plan nuevo) {
@@ -137,6 +298,38 @@ public class Agencia implements Serializable {
         return respuesta;
     }
 
+    public boolean actualizarPlan(int id, String nuevoNombre, boolean personalizado) {
+        Plan encontrado = this.buscarPlan(id);
+        if (encontrado == null) {
+            return false;
+        }
+        encontrado.setNombre(nuevoNombre);
+        encontrado.setPersonalizado(personalizado);
+        return true;
+    }
+
+    public boolean eliminarPlan(Plan viejo) {
+        asegurarListasInicializadas();
+        if (viejo == null) return false;
+        if (viejo.getMisPlanActividades() != null) {
+            for (PlanActividad pa : new LinkedList<>(viejo.getMisPlanActividades())) {
+                this.eliminarPlanActividad(pa);
+            }
+        }
+        if (viejo.getMisPlanesContratados() != null) {
+            for (PlanContratado pc : new LinkedList<>(viejo.getMisPlanesContratados())) {
+                this.eliminarPlanContratado(pc);
+            }
+        }
+        return this.misPlanes.remove(viejo);
+    }
+
+    public Aerolinea crearAerolinea(int id, String nombre) {
+        Aerolinea nueva = new Aerolinea(id, nombre);
+        this.agregarAerolinea(nueva);
+        return nueva;
+    }
+
     public void agregarAerolinea(Aerolinea nuevo) {
         asegurarListasInicializadas();
         if (nuevo != null && !this.misAerolineas.contains(nuevo)) {
@@ -153,6 +346,26 @@ public class Agencia implements Serializable {
             }
         }
         return respuesta;
+    }
+
+    public boolean actualizarAerolinea(int id, String nuevoNombre) {
+        Aerolinea encontrada = this.buscarAerolinea(id);
+        if (encontrada == null) {
+            return false;
+        }
+        encontrada.setNombre(nuevoNombre);
+        return true;
+    }
+
+    public boolean eliminarAerolinea(Aerolinea vieja) {
+        asegurarListasInicializadas();
+        return this.misAerolineas.remove(vieja);
+    }
+
+    public Municipio crearMunicipio(int id, String nombre, String departamento) {
+        Municipio nuevo = new Municipio(id, nombre, departamento);
+        this.agregarMunicipio(nuevo);
+        return nuevo;
     }
 
     public void agregarMunicipio(Municipio nuevo) {
@@ -173,6 +386,37 @@ public class Agencia implements Serializable {
         return respuesta;
     }
 
+    public boolean actualizarMunicipio(int id, String nuevoNombre, String nuevoDepartamento) {
+        Municipio encontrado = this.buscarMunicipio(id);
+        if (encontrado == null) {
+            return false;
+        }
+        encontrado.setNombre(nuevoNombre);
+        encontrado.setDepartamento(nuevoDepartamento);
+        return true;
+    }
+
+    public boolean eliminarMunicipio(Municipio viejo) {
+        asegurarListasInicializadas();
+        return this.misMunicipios.remove(viejo);
+    }
+
+    public Trayecto crearTrayecto(int id, int distanciaKm, Municipio origen, Municipio destino) {
+        Trayecto nuevo = new Trayecto(id, distanciaKm);
+        nuevo.setMiMunicipioOrigen(origen);
+        nuevo.setMiMunicipioDestino(destino);
+        if (origen != null) {
+            if (origen.getMisTrayectos() == null) {
+                origen.setMisTrayectos(new LinkedList<>());
+            }
+            if (!origen.getMisTrayectos().contains(nuevo)) {
+                origen.getMisTrayectos().add(nuevo);
+            }
+        }
+        this.agregarTrayecto(nuevo);
+        return nuevo;
+    }
+
     public void agregarTrayecto(Trayecto nuevo) {
         asegurarListasInicializadas();
         if (nuevo != null && !this.misTrayectos.contains(nuevo)) {
@@ -189,6 +433,51 @@ public class Agencia implements Serializable {
             }
         }
         return respuesta;
+    }
+
+    public boolean actualizarTrayecto(int id, int nuevaDistanciaKm) {
+        Trayecto encontrado = this.buscarTrayecto(id);
+        if (encontrado == null) {
+            return false;
+        }
+        encontrado.setDistanciaKm(nuevaDistanciaKm);
+        return true;
+    }
+
+    public boolean eliminarTrayecto(Trayecto viejo) {
+        asegurarListasInicializadas();
+        if (viejo == null) return false;
+        if (viejo.getMiMunicipioOrigen() != null && viejo.getMiMunicipioOrigen().getMisTrayectos() != null) {
+            viejo.getMiMunicipioOrigen().getMisTrayectos().remove(viejo);
+        }
+        viejo.setMiMunicipioOrigen(null);
+        viejo.setMiMunicipioDestino(null);
+        return this.misTrayectos.remove(viejo);
+    }
+
+    public ServicioTransporte crearServicioTransporte(int id, LocalDateTime inicio, LocalDateTime fin, Double costo,
+                                                     Trayecto trayecto, Vehiculo vehiculo) {
+        ServicioTransporte nuevo = new ServicioTransporte(id, inicio, fin, costo);
+        nuevo.setMiTrayecto(trayecto);
+        nuevo.setMiVehiculo(vehiculo);
+        if (trayecto != null) {
+            if (trayecto.getMisServiciosTransporte() == null) {
+                trayecto.setMisServiciosTransporte(new LinkedList<>());
+            }
+            if (!trayecto.getMisServiciosTransporte().contains(nuevo)) {
+                trayecto.getMisServiciosTransporte().add(nuevo);
+            }
+        }
+        if (vehiculo != null) {
+            if (vehiculo.getMisServicios() == null) {
+                vehiculo.setMisServicios(new LinkedList<>());
+            }
+            if (!vehiculo.getMisServicios().contains(nuevo)) {
+                vehiculo.getMisServicios().add(nuevo);
+            }
+        }
+        this.agregarServicioTransporte(nuevo);
+        return nuevo;
     }
 
     public void agregarServicioTransporte(ServicioTransporte nuevo) {
@@ -209,6 +498,46 @@ public class Agencia implements Serializable {
         return respuesta;
     }
 
+    public boolean actualizarServicioTransporte(int id, LocalDateTime inicio, LocalDateTime fin, Double costo) {
+        ServicioTransporte encontrado = this.buscarServicioTransporte(id);
+        if (encontrado == null) {
+            return false;
+        }
+        encontrado.setFechaInicio(inicio);
+        encontrado.setFechaFin(fin);
+        encontrado.setCosto(costo);
+        return true;
+    }
+
+    public boolean eliminarServicioTransporte(ServicioTransporte viejo) {
+        asegurarListasInicializadas();
+        if (viejo == null) return false;
+        if (viejo.getMiTrayecto() != null && viejo.getMiTrayecto().getMisServiciosTransporte() != null) {
+            viejo.getMiTrayecto().getMisServiciosTransporte().remove(viejo);
+        }
+        if (viejo.getMiVehiculo() != null && viejo.getMiVehiculo().getMisServicios() != null) {
+            viejo.getMiVehiculo().getMisServicios().remove(viejo);
+        }
+        viejo.setMiTrayecto(null);
+        viejo.setMiVehiculo(null);
+        return this.misServiciosTransporte.remove(viejo);
+    }
+
+    public ActividadTuristica crearActividad(int id, String nombre, String descripcion, Municipio municipio) {
+        ActividadTuristica nueva = new ActividadTuristica(id, nombre, descripcion);
+        if (municipio != null) {
+            nueva.setMiMunicipio(municipio);
+            if (municipio.getMisactividadesTuristicas() == null) {
+                municipio.setMisactividadesTuristicas(new LinkedList<>());
+            }
+            if (!municipio.getMisactividadesTuristicas().contains(nueva)) {
+                municipio.getMisactividadesTuristicas().add(nueva);
+            }
+        }
+        this.agregarActividad(nueva);
+        return nueva;
+    }
+
     public void agregarActividad(ActividadTuristica nuevo) {
         asegurarListasInicializadas();
         if (nuevo != null && !this.misActividades.contains(nuevo)) {
@@ -225,6 +554,45 @@ public class Agencia implements Serializable {
             }
         }
         return respuesta;
+    }
+
+    public boolean actualizarActividad(int id, String nuevoNombre, String nuevaDescripcion) {
+        ActividadTuristica encontrada = this.buscarActividad(id);
+        if (encontrada == null) {
+            return false;
+        }
+        encontrada.setNombre(nuevoNombre);
+        encontrada.setDescripcion(nuevaDescripcion);
+        return true;
+    }
+
+    public boolean eliminarActividad(ActividadTuristica vieja) {
+        asegurarListasInicializadas();
+        if (vieja == null) return false;
+        if (vieja.getMisPlanActividades() != null) {
+            for (PlanActividad pa : new LinkedList<>(vieja.getMisPlanActividades())) {
+                this.eliminarPlanActividad(pa);
+            }
+        }
+        if (vieja.getMisAsignaciones() != null) {
+            for (AsignacionTour a : new LinkedList<>(vieja.getMisAsignaciones())) {
+                this.eliminarAsignacion(a);
+            }
+        }
+        if (vieja.getMiMunicipio() != null && vieja.getMiMunicipio().getMisactividadesTuristicas() != null) {
+            vieja.getMiMunicipio().getMisactividadesTuristicas().remove(vieja);
+        }
+        vieja.setMiMunicipio(null);
+        return this.misActividades.remove(vieja);
+    }
+
+    public Viaje crearViaje(int id, LocalDateTime inicio, LocalDateTime fin, Cliente titular) {
+        Viaje nuevo = new Viaje(id, inicio, fin);
+        if (titular != null) {
+            nuevo.crearParticipante(id * 100 + 1, "Titular", titular);
+        }
+        this.agregarViaje(nuevo);
+        return nuevo;
     }
 
     public void agregarViaje(Viaje nuevo) {
@@ -245,85 +613,14 @@ public class Agencia implements Serializable {
         return respuesta;
     }
 
-    public void eliminarParticipante(Participante p) {
-        if (p == null) return;
-        if (p.getMiViaje() != null && p.getMiViaje().getMisParticipantes() != null) {
-            p.getMiViaje().getMisParticipantes().remove(p);
+    public boolean actualizarViaje(int id, LocalDateTime nuevaFechaInicio, LocalDateTime nuevaFechaFin) {
+        Viaje encontrado = this.buscarViaje(id);
+        if (encontrado == null) {
+            return false;
         }
-        if (p.getMiCliente() != null && p.getMiCliente().getMisParticipantes() != null) {
-            p.getMiCliente().getMisParticipantes().remove(p);
-        }
-        p.setMiViaje(null);
-        p.setMiCliente(null);
-    }
-
-    public void eliminarReserva(ReservaHabitacion r) {
-        if (r == null) return;
-        if (r.getMiItinerarioTransporte() != null && r.getMiItinerarioTransporte().getMisReservas() != null) {
-            r.getMiItinerarioTransporte().getMisReservas().remove(r);
-        }
-        if (r.getMiHabitacion() != null && r.getMiHabitacion().getMisReservas() != null) {
-            r.getMiHabitacion().getMisReservas().remove(r);
-        }
-        r.setMiItinerarioTransporte(null);
-        r.setMiHabitacion(null);
-    }
-
-    public void eliminarTramo(ItinerarioTransporte it) {
-        if (it == null) return;
-        if (it.getMisReservas() != null) {
-            for (ReservaHabitacion r : new LinkedList<>(it.getMisReservas())) {
-                this.eliminarReserva(r);
-            }
-        }
-        if (it.getMiViaje() != null && it.getMiViaje().getMisItinerariosTransporte() != null) {
-            it.getMiViaje().getMisItinerariosTransporte().remove(it);
-        }
-        if (it.getMiTrayecto() != null && it.getMiTrayecto().getMisItinerariosTransporte() != null) {
-            it.getMiTrayecto().getMisItinerariosTransporte().remove(it);
-        }
-        if (it.getMiServicioTransporte() != null && it.getMiServicioTransporte().getMisItinerariosTransporte() != null) {
-            it.getMiServicioTransporte().getMisItinerariosTransporte().remove(it);
-        }
-        it.setMiViaje(null);
-        it.setMiTrayecto(null);
-        it.setMiServicioTransporte(null);
-    }
-
-    public void eliminarPlanContratado(PlanContratado pc) {
-        if (pc == null) return;
-        if (pc.getMiViaje() != null && pc.getMiViaje().getMisPlanesContratados() != null) {
-            pc.getMiViaje().getMisPlanesContratados().remove(pc);
-        }
-        if (pc.getMiPlan() != null && pc.getMiPlan().getMisPlanesContratados() != null) {
-            pc.getMiPlan().getMisPlanesContratados().remove(pc);
-        }
-        pc.setMiViaje(null);
-        pc.setMiPlan(null);
-    }
-
-    public void eliminarPlanActividad(PlanActividad pa) {
-        if (pa == null) return;
-        if (pa.getMiPlan() != null && pa.getMiPlan().getMisPlanActividades() != null) {
-            pa.getMiPlan().getMisPlanActividades().remove(pa);
-        }
-        if (pa.getMiActividadTuristica() != null && pa.getMiActividadTuristica().getMisPlanActividades() != null) {
-            pa.getMiActividadTuristica().getMisPlanActividades().remove(pa);
-        }
-        pa.setMiPlan(null);
-        pa.setMiActividadTuristica(null);
-    }
-
-    public void eliminarAsignacion(AsignacionTour a) {
-        if (a == null) return;
-        if (a.getMiGuia() != null && a.getMiGuia().getMisAsignaciones() != null) {
-            a.getMiGuia().getMisAsignaciones().remove(a);
-        }
-        if (a.getMiActividadTuristica() != null && a.getMiActividadTuristica().getMisAsignaciones() != null) {
-            a.getMiActividadTuristica().getMisAsignaciones().remove(a);
-        }
-        a.setMiGuia(null);
-        a.setMiActividadTuristica(null);
+        encontrado.setFechaInicio(nuevaFechaInicio);
+        encontrado.setFechaFin(nuevaFechaFin);
+        return true;
     }
 
     public boolean eliminarViaje(Viaje viejo) {
@@ -345,42 +642,6 @@ public class Agencia implements Serializable {
             }
         }
         return this.misViajes.remove(viejo);
-    }
-
-    public boolean eliminarPlan(Plan viejo) {
-        asegurarListasInicializadas();
-        if (viejo == null) return false;
-        if (viejo.getMisPlanActividades() != null) {
-            for (PlanActividad pa : new LinkedList<>(viejo.getMisPlanActividades())) {
-                this.eliminarPlanActividad(pa);
-            }
-        }
-        if (viejo.getMisPlanesContratados() != null) {
-            for (PlanContratado pc : new LinkedList<>(viejo.getMisPlanesContratados())) {
-                this.eliminarPlanContratado(pc);
-            }
-        }
-        return this.misPlanes.remove(viejo);
-    }
-
-    public boolean eliminarActividad(ActividadTuristica vieja) {
-        asegurarListasInicializadas();
-        if (vieja == null) return false;
-        if (vieja.getMisPlanActividades() != null) {
-            for (PlanActividad pa : new LinkedList<>(vieja.getMisPlanActividades())) {
-                this.eliminarPlanActividad(pa);
-            }
-        }
-        if (vieja.getMisAsignaciones() != null) {
-            for (AsignacionTour a : new LinkedList<>(vieja.getMisAsignaciones())) {
-                this.eliminarAsignacion(a);
-            }
-        }
-        if (vieja.getMiMunicipio() != null && vieja.getMiMunicipio().getMisactividadesTuristicas() != null) {
-            vieja.getMiMunicipio().getMisactividadesTuristicas().remove(vieja);
-        }
-        vieja.setMiMunicipio(null);
-        return this.misActividades.remove(vieja);
     }
 
     public void reconstruirReferencias() {

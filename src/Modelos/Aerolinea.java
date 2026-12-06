@@ -14,22 +14,39 @@ public class Aerolinea implements Serializable {
         this.misAeronaves = new LinkedList<>();
     }
 
+
+
     public void agregarAeronave(Aeronave nueva) {
-        this.misAeronaves.add(nueva);
-        nueva.setMiAerolinea(this);
+        if (this.misAeronaves == null) this.misAeronaves = new LinkedList<>();
+        if (nueva != null && !this.misAeronaves.contains(nueva)) {
+            this.misAeronaves.add(nueva);
+            nueva.setMiAerolinea(this);
+        }
     }
 
     public Aeronave buscarAeronave(int id) {
+        if (this.misAeronaves == null) return null;
         Aeronave respuesta = null;
         for (Aeronave actual : this.misAeronaves) {
-            if (actual.getId() == id) {
+            if (actual != null && actual.getId() == id) {
                 respuesta = actual;
             }
         }
         return respuesta;
     }
 
+    public boolean actualizarAeronave(int idNave, String placa, int capacidad, String modelo) {
+        Aeronave encontrada = this.buscarAeronave(idNave);
+        if (encontrada == null) return false;
+        encontrada.setPlaca(placa);
+        encontrada.setCapacidad(capacidad);
+        encontrada.setModelo(modelo);
+        return true;
+    }
+
     public boolean eliminarAeronave(Aeronave vieja) {
+        if (vieja == null || this.misAeronaves == null) return false;
+        vieja.setMiAerolinea(null);
         return this.misAeronaves.remove(vieja);
     }
 

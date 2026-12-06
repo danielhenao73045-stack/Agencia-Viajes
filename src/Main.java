@@ -5,43 +5,15 @@ import Vistas.VistaAgencia;
 import java.io.File;
 import java.util.Scanner;
 
-public class
-Main {
+public class Main {
     public static void main(String[] args) {
         AlmacenamientoBinario almacen = new AlmacenamientoBinario();
         AlmacenamientoJSON almacenJson = new AlmacenamientoJSON();
         Scanner lector = new Scanner(System.in);
         Agencia laAgencia = null;
 
-        /*
-        // Descomenta este bloque solo cuando quieras crear una agencia nueva desde cero:
-        try {
-            File archivoJson = new File("agencia.json");
-            File archivoDat = new File("agencia.dat");
-            if (archivoJson.exists()) {
-                archivoJson.delete();
-            }
-            if (archivoDat.exists()) {
-                archivoDat.delete();
-            }
-
-            System.out.println("Ingrese el id de la agencia: ");
-            int id = lector.nextInt();
-            System.out.println("Ingrese el nombre de la agencia: ");
-            lector.nextLine();
-            String nombre = lector.nextLine();
-
-            laAgencia = new Agencia(id, nombre);
-            almacenJson.guardar(laAgencia);
-            almacen.guardar(laAgencia);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        */
-
         try {
             if (laAgencia == null) {
-
                 if (new File("agencia.dat").exists()) {
                     try {
                         laAgencia = almacen.cargar();
@@ -82,6 +54,4 @@ Main {
             }
         }
     }
-}//P
-
-
+}
