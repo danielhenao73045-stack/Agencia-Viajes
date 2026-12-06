@@ -1,315 +1,1932 @@
 {
-  "id": 2404,
-  "nombre": "Agencia JD",
-  "misUsuarios": [
+  "formato": "grafo-v1",
+  "raiz": 1,
+  "objetos": [
     {
-      "id": 1,
-      "nombre": "Jaco",
-      "telefono": "3143246861",
-      "correo": "jj@gmail.com"
+      "$id": 1,
+      "$tipo": "Modelos.Agencia",
+      "campos": {
+        "id": 2404,
+        "nombre": "Agencia JD",
+        "misUsuarios": [
+          {
+            "$ref": 2
+          },
+          {
+            "$ref": 3
+          },
+          {
+            "$ref": 4
+          },
+          {
+            "$ref": 5
+          },
+          {
+            "$ref": 6
+          },
+          {
+            "$ref": 7
+          },
+          {
+            "$ref": 8
+          }
+        ],
+        "misHoteles": [
+          {
+            "$ref": 9
+          },
+          {
+            "$ref": 10
+          },
+          {
+            "$ref": 11
+          }
+        ],
+        "misPlanes": [
+          {
+            "$ref": 12
+          },
+          {
+            "$ref": 13
+          },
+          {
+            "$ref": 14
+          },
+          {
+            "$ref": 15
+          }
+        ],
+        "misAerolineas": [
+          {
+            "$ref": 16
+          },
+          {
+            "$ref": 17
+          }
+        ],
+        "misMunicipios": [
+          {
+            "$ref": 18
+          },
+          {
+            "$ref": 19
+          },
+          {
+            "$ref": 20
+          },
+          {
+            "$ref": 21
+          },
+          {
+            "$ref": 22
+          }
+        ],
+        "misTrayectos": [
+          {
+            "$ref": 23
+          },
+          {
+            "$ref": 24
+          },
+          {
+            "$ref": 25
+          },
+          {
+            "$ref": 26
+          },
+          {
+            "$ref": 27
+          }
+        ],
+        "misServiciosTransporte": [
+          {
+            "$ref": 28
+          },
+          {
+            "$ref": 29
+          },
+          {
+            "$ref": 30
+          },
+          {
+            "$ref": 31
+          },
+          {
+            "$ref": 32
+          },
+          {
+            "$ref": 33
+          },
+          {
+            "$ref": 34
+          }
+        ],
+        "misActividades": [
+          {
+            "$ref": 35
+          },
+          {
+            "$ref": 36
+          },
+          {
+            "$ref": 37
+          },
+          {
+            "$ref": 38
+          },
+          {
+            "$ref": 39
+          }
+        ],
+        "misViajes": [
+          {
+            "$ref": 40
+          },
+          {
+            "$ref": 41
+          },
+          {
+            "$ref": 42
+          },
+          {
+            "$ref": 43
+          }
+        ]
+      }
     },
     {
-      "id": 2,
-      "nombre": "Daniel",
-      "telefono": "3013555881",
-      "correo": "dd@gmail.com"
+      "$id": 2,
+      "$tipo": "Modelos.Cliente",
+      "campos": {
+        "id": 1,
+        "nombre": "Jaco",
+        "telefono": "3143246861",
+        "correo": "jj@gmail.com",
+        "misParticipantes": [
+          {
+            "$ref": 44
+          },
+          {
+            "$ref": 45
+          }
+        ]
+      }
     },
     {
-      "id": 3,
-      "nombre": "M",
-      "telefono": "31402068998",
-      "correo": "mm@gmail.com"
-    }
-  ],
-  "misHoteles": [
-    {
-      "id": 14,
-      "nombre": "Dmorgan",
-      "direccion": "7",
-      "estrellas": 5.0,
-      "miscarros": [
-        {
-          "marca": "Renault",
-          "modelo": "2015",
-          "id": 15,
-          "placa": "0802",
-          "capacidad": 5,
-          "misServicios": []
-        }
-      ],
-      "mishabitaciones": [
-        {
-          "id": 1,
-          "numero": 5,
-          "capacidad": 4,
-          "tipo": "Corriente",
-          "precioNoche": 300000.0,
-          "misReservas": [
-            {
-              "costo": 200000.0,
-              "fechaEntrada": "2026-12-07T08:00:00",
-              "fechaSalida": "2026-12-13T04:00:00"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "misPlanes": [
-    {
-      "id": 1,
-      "nombre": "Viaje-Manizales",
-      "personalizado": false,
-      "misPlanActividades": [
-        {
-          "orden": 1,
-          "fecha": "2026-12-06T04:00:00",
-          "horaProgramada": "05:00"
-        }
-      ],
-      "misPlanesContratados": [
-        {
-          "costo": 50000.0,
-          "fechaContratacion": "2026-12-07T09:00:00"
-        }
-      ]
+      "$id": 3,
+      "$tipo": "Modelos.Guia",
+      "campos": {
+        "id": 2,
+        "nombre": "Daniel",
+        "telefono": "3013555881",
+        "correo": "dd@gmail.com",
+        "especialidad": "Aviturismo",
+        "idiomas": "Espanol-Ingles",
+        "misAsignaciones": [
+          {
+            "$ref": 46
+          },
+          {
+            "$ref": 47
+          }
+        ]
+      }
     },
     {
-      "id": 2,
-      "nombre": "Caminata",
-      "personalizado": false,
-      "misPlanActividades": [],
-      "misPlanesContratados": []
-    }
-  ],
-  "misAerolineas": [
-    {
-      "id": 101,
-      "nombre": "Avianca",
-      "misAeronaves": [
-        {
-          "modelo": "BOING",
-          "id": 14,
-          "placa": "0314",
-          "capacidad": 25,
-          "misServicios": [
-            {
-              "id": 1,
-              "fechaInicio": "2026-12-06T04:00:00",
-              "fechaFin": "2026-12-06T05:00:00",
-              "costo": 200000.0,
-              "misItinerariosTransporte": [
-                {
-                  "id": 1,
-                  "orden": "1",
-                  "misReservas": [
-                    {
-                      "costo": 200000.0,
-                      "fechaEntrada": "2026-12-07T08:00:00",
-                      "fechaSalida": "2026-12-13T04:00:00"
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "misMunicipios": [
-    {
-      "id": 404,
-      "nombre": "Chinchina",
-      "departamento": "Caldas",
-      "misactividadesTuristicas": [
-        {
-          "id": 1,
-          "nombre": "Pajaros",
-          "descripcion": "Ver-Pajaros",
-          "misPlanActividades": [
-            {
-              "orden": 1,
-              "fecha": "2026-12-06T04:00:00",
-              "horaProgramada": "05:00"
-            }
-          ],
-          "misAsignaciones": [
-            {
-              "fecha": "2026-12-06T05:00:00",
-              "horario": "6:00-8:00"
-            }
-          ]
-        }
-      ],
-      "misMunicipios": [],
-      "misHoteles": [],
-      "misTrayectos": [
-        {
-          "id": 1,
-          "distanciaKm": 174,
-          "misServiciosTransporte": [
-            {
-              "id": 1,
-              "fechaInicio": "2026-12-06T04:00:00",
-              "fechaFin": "2026-12-06T05:00:00",
-              "costo": 200000.0,
-              "misItinerariosTransporte": [
-                {
-                  "id": 1,
-                  "orden": "1",
-                  "misReservas": [
-                    {
-                      "costo": 200000.0,
-                      "fechaEntrada": "2026-12-07T08:00:00",
-                      "fechaSalida": "2026-12-13T04:00:00"
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "misItinerariosTransporte": [
-            {
-              "id": 1,
-              "orden": "1",
-              "misReservas": [
-                {
-                  "costo": 200000.0,
-                  "fechaEntrada": "2026-12-07T08:00:00",
-                  "fechaSalida": "2026-12-13T04:00:00"
-                }
-              ]
-            }
-          ]
-        }
-      ]
+      "$id": 4,
+      "$tipo": "Modelos.Cliente",
+      "campos": {
+        "id": 3,
+        "nombre": "M",
+        "telefono": "31402068998",
+        "correo": "mm@gmail.com",
+        "misParticipantes": [
+          {
+            "$ref": 48
+          }
+        ]
+      }
     },
     {
-      "id": 1,
-      "nombre": "Bogota",
-      "departamento": "Cundinamarca",
-      "misactividadesTuristicas": [],
-      "misMunicipios": [],
-      "misHoteles": [],
-      "misTrayectos": []
-    }
-  ],
-  "misTrayectos": [
+      "$id": 5,
+      "$tipo": "Modelos.Cliente",
+      "campos": {
+        "id": 4,
+        "nombre": "Laura",
+        "telefono": "3101112233",
+        "correo": "laura@gmail.com",
+        "misParticipantes": [
+          {
+            "$ref": 49
+          },
+          {
+            "$ref": 50
+          }
+        ]
+      }
+    },
     {
-      "id": 1,
-      "distanciaKm": 174,
-      "misServiciosTransporte": [
-        {
-          "id": 1,
-          "fechaInicio": "2026-12-06T04:00:00",
-          "fechaFin": "2026-12-06T05:00:00",
-          "costo": 200000.0,
-          "misItinerariosTransporte": [
-            {
-              "id": 1,
-              "orden": "1",
-              "misReservas": [
-                {
-                  "costo": 200000.0,
-                  "fechaEntrada": "2026-12-07T08:00:00",
-                  "fechaSalida": "2026-12-13T04:00:00"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "misItinerariosTransporte": [
-        {
-          "id": 1,
-          "orden": "1",
-          "misReservas": [
-            {
-              "costo": 200000.0,
-              "fechaEntrada": "2026-12-07T08:00:00",
-              "fechaSalida": "2026-12-13T04:00:00"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "misServiciosTransporte": [
+      "$id": 6,
+      "$tipo": "Modelos.Cliente",
+      "campos": {
+        "id": 5,
+        "nombre": "Carlos",
+        "telefono": "3204445566",
+        "correo": "carlos@gmail.com",
+        "misParticipantes": [
+          {
+            "$ref": 51
+          }
+        ]
+      }
+    },
     {
-      "id": 1,
-      "fechaInicio": "2026-12-06T04:00:00",
-      "fechaFin": "2026-12-06T05:00:00",
-      "costo": 200000.0,
-      "misItinerariosTransporte": [
-        {
-          "id": 1,
-          "orden": "1",
-          "misReservas": [
-            {
-              "costo": 200000.0,
-              "fechaEntrada": "2026-12-07T08:00:00",
-              "fechaSalida": "2026-12-13T04:00:00"
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "misActividades": [
+      "$id": 7,
+      "$tipo": "Modelos.Cliente",
+      "campos": {
+        "id": 6,
+        "nombre": "Ana",
+        "telefono": "3157778899",
+        "correo": "ana@gmail.com",
+        "misParticipantes": [
+          {
+            "$ref": 52
+          }
+        ]
+      }
+    },
     {
-      "id": 1,
-      "nombre": "Pajaros",
-      "descripcion": "Ver-Pajaros",
-      "misPlanActividades": [
-        {
-          "orden": 1,
-          "fecha": "2026-12-06T04:00:00",
-          "horaProgramada": "05:00"
-        }
-      ],
-      "misAsignaciones": [
-        {
-          "fecha": "2026-12-06T05:00:00",
-          "horario": "6:00-8:00"
-        }
-      ]
-    }
-  ],
-  "misViajes": [
+      "$id": 8,
+      "$tipo": "Modelos.Guia",
+      "campos": {
+        "id": 7,
+        "nombre": "Sofia",
+        "telefono": "3001230000",
+        "correo": "sofia@gmail.com",
+        "especialidad": "Cultura",
+        "idiomas": "Espanol-Frances",
+        "misAsignaciones": [
+          {
+            "$ref": 53
+          }
+        ]
+      }
+    },
     {
-      "id": 1,
-      "fechaInicio": "2026-12-07T05:00:00",
-      "fechaFin": "2026-12-13T05:00:00",
-      "misItinerariosTransporte": [
-        {
-          "id": 1,
-          "orden": "1",
-          "misReservas": [
-            {
-              "costo": 200000.0,
-              "fechaEntrada": "2026-12-07T08:00:00",
-              "fechaSalida": "2026-12-13T04:00:00"
-            }
-          ]
+      "$id": 9,
+      "$tipo": "Modelos.Hotel",
+      "campos": {
+        "id": 14,
+        "nombre": "Dmorgan",
+        "direccion": "Calle7",
+        "estrellas": 5.0,
+        "miscarros": [
+          {
+            "$ref": 54
+          }
+        ],
+        "mishabitaciones": [
+          {
+            "$ref": 55
+          },
+          {
+            "$ref": 56
+          },
+          {
+            "$ref": 57
+          }
+        ],
+        "miMunicipio": {
+          "$ref": 19
         }
-      ],
-      "misParticipantes": [
-        {
-          "id": 101,
-          "rol": "Titular"
+      }
+    },
+    {
+      "$id": 10,
+      "$tipo": "Modelos.Hotel",
+      "campos": {
+        "id": 15,
+        "nombre": "Termales",
+        "direccion": "Km4",
+        "estrellas": 4.0,
+        "miscarros": [
+          {
+            "$ref": 58
+          },
+          {
+            "$ref": 59
+          }
+        ],
+        "mishabitaciones": [
+          {
+            "$ref": 60
+          },
+          {
+            "$ref": 61
+          }
+        ],
+        "miMunicipio": {
+          "$ref": 20
+        }
+      }
+    },
+    {
+      "$id": 11,
+      "$tipo": "Modelos.Hotel",
+      "campos": {
+        "id": 16,
+        "nombre": "CasaCafetera",
+        "direccion": "Vereda2",
+        "estrellas": 3.0,
+        "miscarros": [
+          {
+            "$ref": 62
+          }
+        ],
+        "mishabitaciones": [
+          {
+            "$ref": 63
+          }
+        ],
+        "miMunicipio": {
+          "$ref": 22
+        }
+      }
+    },
+    {
+      "$id": 12,
+      "$tipo": "Modelos.Plan",
+      "campos": {
+        "id": 1,
+        "nombre": "Viaje-Manizales",
+        "personalizado": false,
+        "misPlanActividades": [
+          {
+            "$ref": 64
+          },
+          {
+            "$ref": 65
+          },
+          {
+            "$ref": 66
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 67
+          },
+          {
+            "$ref": 68
+          }
+        ]
+      }
+    },
+    {
+      "$id": 13,
+      "$tipo": "Modelos.Plan",
+      "campos": {
+        "id": 2,
+        "nombre": "Caminata",
+        "personalizado": false,
+        "misPlanActividades": [
+          {
+            "$ref": 69
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 70
+          }
+        ]
+      }
+    },
+    {
+      "$id": 14,
+      "$tipo": "Modelos.Plan",
+      "campos": {
+        "id": 3,
+        "nombre": "Aventura",
+        "personalizado": true,
+        "misPlanActividades": [
+          {
+            "$ref": 71
+          },
+          {
+            "$ref": 72
+          },
+          {
+            "$ref": 73
+          },
+          {
+            "$ref": 74
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 75
+          }
+        ]
+      }
+    },
+    {
+      "$id": 15,
+      "$tipo": "Modelos.Plan",
+      "campos": {
+        "id": 4,
+        "nombre": "Cultural",
+        "personalizado": false,
+        "misPlanActividades": [
+          {
+            "$ref": 76
+          },
+          {
+            "$ref": 77
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 78
+          }
+        ]
+      }
+    },
+    {
+      "$id": 16,
+      "$tipo": "Modelos.Aerolinea",
+      "campos": {
+        "id": 101,
+        "nombre": "Avianca",
+        "misAeronaves": [
+          {
+            "$ref": 79
+          },
+          {
+            "$ref": 80
+          }
+        ]
+      }
+    },
+    {
+      "$id": 17,
+      "$tipo": "Modelos.Aerolinea",
+      "campos": {
+        "id": 102,
+        "nombre": "Latam",
+        "misAeronaves": [
+          {
+            "$ref": 81
+          }
+        ]
+      }
+    },
+    {
+      "$id": 18,
+      "$tipo": "Modelos.Municipio",
+      "campos": {
+        "id": 1,
+        "nombre": "Bogota",
+        "departamento": "Cundinamarca",
+        "misactividadesTuristicas": [
+          {
+            "$ref": 39
+          }
+        ],
+        "misMunicipios": [],
+        "misHoteles": [],
+        "misTrayectos": [
+          {
+            "$ref": 24
+          }
+        ]
+      }
+    },
+    {
+      "$id": 19,
+      "$tipo": "Modelos.Municipio",
+      "campos": {
+        "id": 404,
+        "nombre": "Chinchina",
+        "departamento": "Caldas",
+        "misactividadesTuristicas": [
+          {
+            "$ref": 35
+          },
+          {
+            "$ref": 36
+          }
+        ],
+        "misMunicipios": [],
+        "misHoteles": [
+          {
+            "$ref": 9
+          }
+        ],
+        "misTrayectos": [
+          {
+            "$ref": 23
+          },
+          {
+            "$ref": 25
+          }
+        ]
+      }
+    },
+    {
+      "$id": 20,
+      "$tipo": "Modelos.Municipio",
+      "campos": {
+        "id": 405,
+        "nombre": "Manizales",
+        "departamento": "Caldas",
+        "misactividadesTuristicas": [
+          {
+            "$ref": 37
+          }
+        ],
+        "misMunicipios": [],
+        "misHoteles": [
+          {
+            "$ref": 10
+          }
+        ],
+        "misTrayectos": [
+          {
+            "$ref": 26
+          }
+        ]
+      }
+    },
+    {
+      "$id": 21,
+      "$tipo": "Modelos.Municipio",
+      "campos": {
+        "id": 406,
+        "nombre": "Pereira",
+        "departamento": "Risaralda",
+        "misactividadesTuristicas": [],
+        "misMunicipios": [],
+        "misHoteles": [],
+        "misTrayectos": [
+          {
+            "$ref": 27
+          }
+        ]
+      }
+    },
+    {
+      "$id": 22,
+      "$tipo": "Modelos.Municipio",
+      "campos": {
+        "id": 407,
+        "nombre": "Salento",
+        "departamento": "Quindio",
+        "misactividadesTuristicas": [
+          {
+            "$ref": 38
+          }
+        ],
+        "misMunicipios": [],
+        "misHoteles": [
+          {
+            "$ref": 11
+          }
+        ],
+        "misTrayectos": []
+      }
+    },
+    {
+      "$id": 23,
+      "$tipo": "Modelos.Trayecto",
+      "campos": {
+        "id": 1,
+        "distanciaKm": 174,
+        "miMunicipioOrigen": {
+          "$ref": 19
         },
-        {
-          "id": 3,
-          "rol": "Amigo"
+        "miMunicipioDestino": {
+          "$ref": 18
+        },
+        "misServiciosTransporte": [
+          {
+            "$ref": 28
+          }
+        ],
+        "misItinerariosTransporte": [
+          {
+            "$ref": 82
+          }
+        ]
+      }
+    },
+    {
+      "$id": 24,
+      "$tipo": "Modelos.Trayecto",
+      "campos": {
+        "id": 2,
+        "distanciaKm": 174,
+        "miMunicipioOrigen": {
+          "$ref": 18
+        },
+        "miMunicipioDestino": {
+          "$ref": 19
+        },
+        "misServiciosTransporte": [
+          {
+            "$ref": 29
+          },
+          {
+            "$ref": 33
+          }
+        ],
+        "misItinerariosTransporte": [
+          {
+            "$ref": 83
+          },
+          {
+            "$ref": 84
+          }
+        ]
+      }
+    },
+    {
+      "$id": 25,
+      "$tipo": "Modelos.Trayecto",
+      "campos": {
+        "id": 3,
+        "distanciaKm": 30,
+        "miMunicipioOrigen": {
+          "$ref": 19
+        },
+        "miMunicipioDestino": {
+          "$ref": 20
+        },
+        "misServiciosTransporte": [
+          {
+            "$ref": 30
+          }
+        ],
+        "misItinerariosTransporte": [
+          {
+            "$ref": 85
+          }
+        ]
+      }
+    },
+    {
+      "$id": 26,
+      "$tipo": "Modelos.Trayecto",
+      "campos": {
+        "id": 4,
+        "distanciaKm": 120,
+        "miMunicipioOrigen": {
+          "$ref": 20
+        },
+        "miMunicipioDestino": {
+          "$ref": 22
+        },
+        "misServiciosTransporte": [
+          {
+            "$ref": 31
+          },
+          {
+            "$ref": 34
+          }
+        ],
+        "misItinerariosTransporte": [
+          {
+            "$ref": 86
+          },
+          {
+            "$ref": 87
+          }
+        ]
+      }
+    },
+    {
+      "$id": 27,
+      "$tipo": "Modelos.Trayecto",
+      "campos": {
+        "id": 5,
+        "distanciaKm": 60,
+        "miMunicipioOrigen": {
+          "$ref": 21
+        },
+        "miMunicipioDestino": {
+          "$ref": 19
+        },
+        "misServiciosTransporte": [
+          {
+            "$ref": 32
+          }
+        ],
+        "misItinerariosTransporte": [
+          {
+            "$ref": 88
+          }
+        ]
+      }
+    },
+    {
+      "$id": 28,
+      "$tipo": "Modelos.ServicioTransporte",
+      "campos": {
+        "id": 1,
+        "fechaInicio": "2026-12-06T04:00:00",
+        "fechaFin": "2026-12-06T05:00:00",
+        "costo": 200000.0,
+        "miVehiculo": {
+          "$ref": 79
+        },
+        "miTrayecto": {
+          "$ref": 23
+        },
+        "misItinerariosTransporte": [
+          {
+            "$ref": 82
+          }
+        ]
+      }
+    },
+    {
+      "$id": 29,
+      "$tipo": "Modelos.ServicioTransporte",
+      "campos": {
+        "id": 2,
+        "fechaInicio": "2026-12-10T09:00:00",
+        "fechaFin": "2026-12-10T10:00:00",
+        "costo": 250000.0,
+        "miVehiculo": {
+          "$ref": 81
+        },
+        "miTrayecto": {
+          "$ref": 24
+        },
+        "misItinerariosTransporte": [
+          {
+            "$ref": 83
+          }
+        ]
+      }
+    },
+    {
+      "$id": 30,
+      "$tipo": "Modelos.ServicioTransporte",
+      "campos": {
+        "id": 3,
+        "fechaInicio": "2026-12-07T10:00:00",
+        "fechaFin": "2026-12-07T11:00:00",
+        "costo": 80000.0,
+        "miVehiculo": {
+          "$ref": 54
+        },
+        "miTrayecto": {
+          "$ref": 25
+        },
+        "misItinerariosTransporte": [
+          {
+            "$ref": 85
+          }
+        ]
+      }
+    },
+    {
+      "$id": 31,
+      "$tipo": "Modelos.ServicioTransporte",
+      "campos": {
+        "id": 4,
+        "fechaInicio": "2026-12-11T08:00:00",
+        "fechaFin": "2026-12-11T11:00:00",
+        "costo": 120000.0,
+        "miVehiculo": {
+          "$ref": 58
+        },
+        "miTrayecto": {
+          "$ref": 26
+        },
+        "misItinerariosTransporte": [
+          {
+            "$ref": 86
+          }
+        ]
+      }
+    },
+    {
+      "$id": 32,
+      "$tipo": "Modelos.ServicioTransporte",
+      "campos": {
+        "id": 5,
+        "fechaInicio": "2026-12-12T14:00:00",
+        "fechaFin": "2026-12-12T15:00:00",
+        "costo": 150000.0,
+        "miVehiculo": {
+          "$ref": 62
+        },
+        "miTrayecto": {
+          "$ref": 27
+        },
+        "misItinerariosTransporte": [
+          {
+            "$ref": 88
+          }
+        ]
+      }
+    },
+    {
+      "$id": 33,
+      "$tipo": "Modelos.ServicioTransporte",
+      "campos": {
+        "id": 6,
+        "fechaInicio": "2026-12-15T06:00:00",
+        "fechaFin": "2026-12-15T07:00:00",
+        "costo": 180000.0,
+        "miVehiculo": {
+          "$ref": 80
+        },
+        "miTrayecto": {
+          "$ref": 24
+        },
+        "misItinerariosTransporte": [
+          {
+            "$ref": 84
+          }
+        ]
+      }
+    },
+    {
+      "$id": 34,
+      "$tipo": "Modelos.ServicioTransporte",
+      "campos": {
+        "id": 7,
+        "fechaInicio": "2026-12-30T09:00:00",
+        "fechaFin": "2026-12-30T12:00:00",
+        "costo": 130000.0,
+        "miVehiculo": {
+          "$ref": 59
+        },
+        "miTrayecto": {
+          "$ref": 26
+        },
+        "misItinerariosTransporte": [
+          {
+            "$ref": 87
+          }
+        ]
+      }
+    },
+    {
+      "$id": 35,
+      "$tipo": "Modelos.ActividadTuristica",
+      "campos": {
+        "id": 1,
+        "nombre": "Pajaros",
+        "descripcion": "Ver-Pajaros",
+        "miMunicipio": {
+          "$ref": 19
+        },
+        "misPlanActividades": [
+          {
+            "$ref": 64
+          },
+          {
+            "$ref": 71
+          }
+        ],
+        "misAsignaciones": [
+          {
+            "$ref": 46
+          }
+        ]
+      }
+    },
+    {
+      "$id": 36,
+      "$tipo": "Modelos.ActividadTuristica",
+      "campos": {
+        "id": 2,
+        "nombre": "Cafe",
+        "descripcion": "Tour-del-cafe",
+        "miMunicipio": {
+          "$ref": 19
+        },
+        "misPlanActividades": [
+          {
+            "$ref": 65
+          },
+          {
+            "$ref": 74
+          },
+          {
+            "$ref": 77
+          }
+        ],
+        "misAsignaciones": []
+      }
+    },
+    {
+      "$id": 37,
+      "$tipo": "Modelos.ActividadTuristica",
+      "campos": {
+        "id": 3,
+        "nombre": "Termales",
+        "descripcion": "Aguas-termales",
+        "miMunicipio": {
+          "$ref": 20
+        },
+        "misPlanActividades": [
+          {
+            "$ref": 66
+          },
+          {
+            "$ref": 72
+          }
+        ],
+        "misAsignaciones": [
+          {
+            "$ref": 53
+          }
+        ]
+      }
+    },
+    {
+      "$id": 38,
+      "$tipo": "Modelos.ActividadTuristica",
+      "campos": {
+        "id": 4,
+        "nombre": "Cabalgata",
+        "descripcion": "Paseo-a-caballo",
+        "miMunicipio": {
+          "$ref": 22
+        },
+        "misPlanActividades": [
+          {
+            "$ref": 69
+          },
+          {
+            "$ref": 73
+          }
+        ],
+        "misAsignaciones": [
+          {
+            "$ref": 47
+          }
+        ]
+      }
+    },
+    {
+      "$id": 39,
+      "$tipo": "Modelos.ActividadTuristica",
+      "campos": {
+        "id": 5,
+        "nombre": "Museo",
+        "descripcion": "Museo-del-oro",
+        "miMunicipio": {
+          "$ref": 18
+        },
+        "misPlanActividades": [
+          {
+            "$ref": 76
+          }
+        ],
+        "misAsignaciones": []
+      }
+    },
+    {
+      "$id": 40,
+      "$tipo": "Modelos.Viaje",
+      "campos": {
+        "id": 1,
+        "fechaInicio": "2026-12-07T05:00:00",
+        "fechaFin": "2026-12-13T05:00:00",
+        "misItinerariosTransporte": [
+          {
+            "$ref": 82
+          },
+          {
+            "$ref": 85
+          }
+        ],
+        "misParticipantes": [
+          {
+            "$ref": 44
+          },
+          {
+            "$ref": 48
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 67
+          }
+        ]
+      }
+    },
+    {
+      "$id": 41,
+      "$tipo": "Modelos.Viaje",
+      "campos": {
+        "id": 2,
+        "fechaInicio": "2026-12-20T06:00:00",
+        "fechaFin": "2026-12-27T20:00:00",
+        "misItinerariosTransporte": [
+          {
+            "$ref": 83
+          },
+          {
+            "$ref": 86
+          }
+        ],
+        "misParticipantes": [
+          {
+            "$ref": 45
+          },
+          {
+            "$ref": 49
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 75
+          }
+        ]
+      }
+    },
+    {
+      "$id": 42,
+      "$tipo": "Modelos.Viaje",
+      "campos": {
+        "id": 3,
+        "fechaInicio": "2026-12-10T07:00:00",
+        "fechaFin": "2026-12-14T19:00:00",
+        "misItinerariosTransporte": [
+          {
+            "$ref": 88
+          },
+          {
+            "$ref": 84
+          }
+        ],
+        "misParticipantes": [
+          {
+            "$ref": 51
+          },
+          {
+            "$ref": 52
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 68
+          },
+          {
+            "$ref": 70
+          }
+        ]
+      }
+    },
+    {
+      "$id": 43,
+      "$tipo": "Modelos.Viaje",
+      "campos": {
+        "id": 4,
+        "fechaInicio": "2026-12-30T08:00:00",
+        "fechaFin": "2027-01-03T20:00:00",
+        "misItinerariosTransporte": [
+          {
+            "$ref": 87
+          }
+        ],
+        "misParticipantes": [
+          {
+            "$ref": 50
+          }
+        ],
+        "misPlanesContratados": [
+          {
+            "$ref": 78
+          }
+        ]
+      }
+    },
+    {
+      "$id": 44,
+      "$tipo": "Modelos.Participante",
+      "campos": {
+        "id": 101,
+        "rol": "Titular",
+        "miCliente": {
+          "$ref": 2
+        },
+        "miViaje": {
+          "$ref": 40
         }
-      ],
-      "misPlanesContratados": [
-        {
-          "costo": 50000.0,
-          "fechaContratacion": "2026-12-07T09:00:00"
+      }
+    },
+    {
+      "$id": 45,
+      "$tipo": "Modelos.Participante",
+      "campos": {
+        "id": 201,
+        "rol": "Titular",
+        "miCliente": {
+          "$ref": 2
+        },
+        "miViaje": {
+          "$ref": 41
         }
-      ]
+      }
+    },
+    {
+      "$id": 46,
+      "$tipo": "Modelos.AsignacionTour",
+      "campos": {
+        "fecha": "2026-12-06T05:00:00",
+        "horario": "6:00-8:00",
+        "miGuia": {
+          "$ref": 3
+        },
+        "miActividadTuristica": {
+          "$ref": 35
+        }
+      }
+    },
+    {
+      "$id": 47,
+      "$tipo": "Modelos.AsignacionTour",
+      "campos": {
+        "fecha": "2026-12-09T08:00:00",
+        "horario": "08:00-11:00",
+        "miGuia": {
+          "$ref": 3
+        },
+        "miActividadTuristica": {
+          "$ref": 38
+        }
+      }
+    },
+    {
+      "$id": 48,
+      "$tipo": "Modelos.Participante",
+      "campos": {
+        "id": 3,
+        "rol": "Amigo",
+        "miCliente": {
+          "$ref": 4
+        },
+        "miViaje": {
+          "$ref": 40
+        }
+      }
+    },
+    {
+      "$id": 49,
+      "$tipo": "Modelos.Participante",
+      "campos": {
+        "id": 202,
+        "rol": "Acompanante",
+        "miCliente": {
+          "$ref": 5
+        },
+        "miViaje": {
+          "$ref": 41
+        }
+      }
+    },
+    {
+      "$id": 50,
+      "$tipo": "Modelos.Participante",
+      "campos": {
+        "id": 401,
+        "rol": "Titular",
+        "miCliente": {
+          "$ref": 5
+        },
+        "miViaje": {
+          "$ref": 43
+        }
+      }
+    },
+    {
+      "$id": 51,
+      "$tipo": "Modelos.Participante",
+      "campos": {
+        "id": 301,
+        "rol": "Titular",
+        "miCliente": {
+          "$ref": 6
+        },
+        "miViaje": {
+          "$ref": 42
+        }
+      }
+    },
+    {
+      "$id": 52,
+      "$tipo": "Modelos.Participante",
+      "campos": {
+        "id": 302,
+        "rol": "Acompanante",
+        "miCliente": {
+          "$ref": 7
+        },
+        "miViaje": {
+          "$ref": 42
+        }
+      }
+    },
+    {
+      "$id": 53,
+      "$tipo": "Modelos.AsignacionTour",
+      "campos": {
+        "fecha": "2026-12-08T09:00:00",
+        "horario": "09:00-12:00",
+        "miGuia": {
+          "$ref": 8
+        },
+        "miActividadTuristica": {
+          "$ref": 37
+        }
+      }
+    },
+    {
+      "$id": 54,
+      "$tipo": "Modelos.Carro",
+      "campos": {
+        "id": 15,
+        "placa": "ABC802",
+        "capacidad": 5,
+        "misServicios": [
+          {
+            "$ref": 30
+          }
+        ],
+        "marca": "Renault",
+        "modelo": "2015",
+        "miHotel": {
+          "$ref": 9
+        }
+      }
+    },
+    {
+      "$id": 55,
+      "$tipo": "Modelos.Habitacion",
+      "campos": {
+        "id": 1,
+        "numero": 5,
+        "capacidad": 4,
+        "tipo": "Corriente",
+        "precioNoche": 300000.0,
+        "miHotel": {
+          "$ref": 9
+        },
+        "misReservas": [
+          {
+            "$ref": 89
+          }
+        ]
+      }
+    },
+    {
+      "$id": 56,
+      "$tipo": "Modelos.Habitacion",
+      "campos": {
+        "id": 2,
+        "numero": 6,
+        "capacidad": 2,
+        "tipo": "Suite",
+        "precioNoche": 450000.0,
+        "miHotel": {
+          "$ref": 9
+        },
+        "misReservas": [
+          {
+            "$ref": 90
+          }
+        ]
+      }
+    },
+    {
+      "$id": 57,
+      "$tipo": "Modelos.Habitacion",
+      "campos": {
+        "id": 3,
+        "numero": 7,
+        "capacidad": 3,
+        "tipo": "Familiar",
+        "precioNoche": 380000.0,
+        "miHotel": {
+          "$ref": 9
+        },
+        "misReservas": []
+      }
+    },
+    {
+      "$id": 58,
+      "$tipo": "Modelos.Carro",
+      "campos": {
+        "id": 16,
+        "placa": "DEF316",
+        "capacidad": 5,
+        "misServicios": [
+          {
+            "$ref": 31
+          }
+        ],
+        "marca": "Chevrolet",
+        "modelo": "2019",
+        "miHotel": {
+          "$ref": 10
+        }
+      }
+    },
+    {
+      "$id": 59,
+      "$tipo": "Modelos.Carro",
+      "campos": {
+        "id": 17,
+        "placa": "GHI417",
+        "capacidad": 4,
+        "misServicios": [
+          {
+            "$ref": 34
+          }
+        ],
+        "marca": "Mazda",
+        "modelo": "2021",
+        "miHotel": {
+          "$ref": 10
+        }
+      }
+    },
+    {
+      "$id": 60,
+      "$tipo": "Modelos.Habitacion",
+      "campos": {
+        "id": 4,
+        "numero": 1,
+        "capacidad": 2,
+        "tipo": "Suite",
+        "precioNoche": 520000.0,
+        "miHotel": {
+          "$ref": 10
+        },
+        "misReservas": [
+          {
+            "$ref": 91
+          }
+        ]
+      }
+    },
+    {
+      "$id": 61,
+      "$tipo": "Modelos.Habitacion",
+      "campos": {
+        "id": 5,
+        "numero": 2,
+        "capacidad": 4,
+        "tipo": "Corriente",
+        "precioNoche": 310000.0,
+        "miHotel": {
+          "$ref": 10
+        },
+        "misReservas": [
+          {
+            "$ref": 92
+          }
+        ]
+      }
+    },
+    {
+      "$id": 62,
+      "$tipo": "Modelos.Carro",
+      "campos": {
+        "id": 18,
+        "placa": "JKL518",
+        "capacidad": 7,
+        "misServicios": [
+          {
+            "$ref": 32
+          }
+        ],
+        "marca": "Kia",
+        "modelo": "2018",
+        "miHotel": {
+          "$ref": 11
+        }
+      }
+    },
+    {
+      "$id": 63,
+      "$tipo": "Modelos.Habitacion",
+      "campos": {
+        "id": 6,
+        "numero": 1,
+        "capacidad": 2,
+        "tipo": "Rustica",
+        "precioNoche": 220000.0,
+        "miHotel": {
+          "$ref": 11
+        },
+        "misReservas": [
+          {
+            "$ref": 93
+          }
+        ]
+      }
+    },
+    {
+      "$id": 64,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 1,
+        "fecha": "2026-12-06T04:00:00",
+        "horaProgramada": "05:00",
+        "miPlan": {
+          "$ref": 12
+        },
+        "miActividadTuristica": {
+          "$ref": 35
+        }
+      }
+    },
+    {
+      "$id": 65,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 2,
+        "fecha": "2026-12-07T09:00:00",
+        "horaProgramada": "09:00",
+        "miPlan": {
+          "$ref": 12
+        },
+        "miActividadTuristica": {
+          "$ref": 36
+        }
+      }
+    },
+    {
+      "$id": 66,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 3,
+        "fecha": "2026-12-08T15:00:00",
+        "horaProgramada": "15:00",
+        "miPlan": {
+          "$ref": 12
+        },
+        "miActividadTuristica": {
+          "$ref": 37
+        }
+      }
+    },
+    {
+      "$id": 67,
+      "$tipo": "Modelos.PlanContratado",
+      "campos": {
+        "costo": 50000.0,
+        "fechaContratacion": "2026-12-07T09:00:00",
+        "miViaje": {
+          "$ref": 40
+        },
+        "miPlan": {
+          "$ref": 12
+        }
+      }
+    },
+    {
+      "$id": 68,
+      "$tipo": "Modelos.PlanContratado",
+      "campos": {
+        "costo": 55000.0,
+        "fechaContratacion": "2026-12-09T10:00:00",
+        "miViaje": {
+          "$ref": 42
+        },
+        "miPlan": {
+          "$ref": 12
+        }
+      }
+    },
+    {
+      "$id": 69,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 1,
+        "fecha": "2026-12-09T08:00:00",
+        "horaProgramada": "08:00",
+        "miPlan": {
+          "$ref": 13
+        },
+        "miActividadTuristica": {
+          "$ref": 38
+        }
+      }
+    },
+    {
+      "$id": 70,
+      "$tipo": "Modelos.PlanContratado",
+      "campos": {
+        "costo": 20000.0,
+        "fechaContratacion": "2026-12-09T10:30:00",
+        "miViaje": {
+          "$ref": 42
+        },
+        "miPlan": {
+          "$ref": 13
+        }
+      }
+    },
+    {
+      "$id": 71,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 1,
+        "fecha": "2026-12-21T05:00:00",
+        "horaProgramada": "05:00",
+        "miPlan": {
+          "$ref": 14
+        },
+        "miActividadTuristica": {
+          "$ref": 35
+        }
+      }
+    },
+    {
+      "$id": 72,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 2,
+        "fecha": "2026-12-22T10:00:00",
+        "horaProgramada": "10:00",
+        "miPlan": {
+          "$ref": 14
+        },
+        "miActividadTuristica": {
+          "$ref": 37
+        }
+      }
+    },
+    {
+      "$id": 73,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 3,
+        "fecha": "2026-12-23T08:00:00",
+        "horaProgramada": "08:00",
+        "miPlan": {
+          "$ref": 14
+        },
+        "miActividadTuristica": {
+          "$ref": 38
+        }
+      }
+    },
+    {
+      "$id": 74,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 4,
+        "fecha": "2026-12-24T09:00:00",
+        "horaProgramada": "09:00",
+        "miPlan": {
+          "$ref": 14
+        },
+        "miActividadTuristica": {
+          "$ref": 36
+        }
+      }
+    },
+    {
+      "$id": 75,
+      "$tipo": "Modelos.PlanContratado",
+      "campos": {
+        "costo": 90000.0,
+        "fechaContratacion": "2026-12-15T10:00:00",
+        "miViaje": {
+          "$ref": 41
+        },
+        "miPlan": {
+          "$ref": 14
+        }
+      }
+    },
+    {
+      "$id": 76,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 1,
+        "fecha": "2026-12-31T10:00:00",
+        "horaProgramada": "10:00",
+        "miPlan": {
+          "$ref": 15
+        },
+        "miActividadTuristica": {
+          "$ref": 39
+        }
+      }
+    },
+    {
+      "$id": 77,
+      "$tipo": "Modelos.PlanActividad",
+      "campos": {
+        "orden": 2,
+        "fecha": "2027-01-01T09:00:00",
+        "horaProgramada": "09:00",
+        "miPlan": {
+          "$ref": 15
+        },
+        "miActividadTuristica": {
+          "$ref": 36
+        }
+      }
+    },
+    {
+      "$id": 78,
+      "$tipo": "Modelos.PlanContratado",
+      "campos": {
+        "costo": 60000.0,
+        "fechaContratacion": "2026-12-28T11:00:00",
+        "miViaje": {
+          "$ref": 43
+        },
+        "miPlan": {
+          "$ref": 15
+        }
+      }
+    },
+    {
+      "$id": 79,
+      "$tipo": "Modelos.Aeronave",
+      "campos": {
+        "id": 14,
+        "placa": "0314",
+        "capacidad": 25,
+        "misServicios": [
+          {
+            "$ref": 28
+          }
+        ],
+        "modelo": "BOING",
+        "miAerolinea": {
+          "$ref": 16
+        }
+      }
+    },
+    {
+      "$id": 80,
+      "$tipo": "Modelos.Aeronave",
+      "campos": {
+        "id": 16,
+        "placa": "0316",
+        "capacidad": 180,
+        "misServicios": [
+          {
+            "$ref": 33
+          }
+        ],
+        "modelo": "AIRBUS",
+        "miAerolinea": {
+          "$ref": 16
+        }
+      }
+    },
+    {
+      "$id": 81,
+      "$tipo": "Modelos.Aeronave",
+      "campos": {
+        "id": 17,
+        "placa": "0317",
+        "capacidad": 90,
+        "misServicios": [
+          {
+            "$ref": 29
+          }
+        ],
+        "modelo": "EMBRAER",
+        "miAerolinea": {
+          "$ref": 17
+        }
+      }
+    },
+    {
+      "$id": 82,
+      "$tipo": "Modelos.ItinerarioTransporte",
+      "campos": {
+        "id": 1,
+        "orden": "1",
+        "miViaje": {
+          "$ref": 40
+        },
+        "miTrayecto": {
+          "$ref": 23
+        },
+        "miServicioTransporte": {
+          "$ref": 28
+        },
+        "misReservas": [
+          {
+            "$ref": 89
+          }
+        ]
+      }
+    },
+    {
+      "$id": 83,
+      "$tipo": "Modelos.ItinerarioTransporte",
+      "campos": {
+        "id": 3,
+        "orden": "1",
+        "miViaje": {
+          "$ref": 41
+        },
+        "miTrayecto": {
+          "$ref": 24
+        },
+        "miServicioTransporte": {
+          "$ref": 29
+        },
+        "misReservas": []
+      }
+    },
+    {
+      "$id": 84,
+      "$tipo": "Modelos.ItinerarioTransporte",
+      "campos": {
+        "id": 6,
+        "orden": "2",
+        "miViaje": {
+          "$ref": 42
+        },
+        "miTrayecto": {
+          "$ref": 24
+        },
+        "miServicioTransporte": {
+          "$ref": 33
+        },
+        "misReservas": []
+      }
+    },
+    {
+      "$id": 85,
+      "$tipo": "Modelos.ItinerarioTransporte",
+      "campos": {
+        "id": 2,
+        "orden": "2",
+        "miViaje": {
+          "$ref": 40
+        },
+        "miTrayecto": {
+          "$ref": 25
+        },
+        "miServicioTransporte": {
+          "$ref": 30
+        },
+        "misReservas": [
+          {
+            "$ref": 90
+          }
+        ]
+      }
+    },
+    {
+      "$id": 86,
+      "$tipo": "Modelos.ItinerarioTransporte",
+      "campos": {
+        "id": 4,
+        "orden": "2",
+        "miViaje": {
+          "$ref": 41
+        },
+        "miTrayecto": {
+          "$ref": 26
+        },
+        "miServicioTransporte": {
+          "$ref": 31
+        },
+        "misReservas": [
+          {
+            "$ref": 91
+          }
+        ]
+      }
+    },
+    {
+      "$id": 87,
+      "$tipo": "Modelos.ItinerarioTransporte",
+      "campos": {
+        "id": 7,
+        "orden": "1",
+        "miViaje": {
+          "$ref": 43
+        },
+        "miTrayecto": {
+          "$ref": 26
+        },
+        "miServicioTransporte": {
+          "$ref": 34
+        },
+        "misReservas": [
+          {
+            "$ref": 92
+          }
+        ]
+      }
+    },
+    {
+      "$id": 88,
+      "$tipo": "Modelos.ItinerarioTransporte",
+      "campos": {
+        "id": 5,
+        "orden": "1",
+        "miViaje": {
+          "$ref": 42
+        },
+        "miTrayecto": {
+          "$ref": 27
+        },
+        "miServicioTransporte": {
+          "$ref": 32
+        },
+        "misReservas": [
+          {
+            "$ref": 93
+          }
+        ]
+      }
+    },
+    {
+      "$id": 89,
+      "$tipo": "Modelos.ReservaHabitacion",
+      "campos": {
+        "costo": 200000.0,
+        "fechaEntrada": "2026-12-07T08:00:00",
+        "fechaSalida": "2026-12-13T04:00:00",
+        "miItinerarioTransporte": {
+          "$ref": 82
+        },
+        "miHabitacion": {
+          "$ref": 55
+        }
+      }
+    },
+    {
+      "$id": 90,
+      "$tipo": "Modelos.ReservaHabitacion",
+      "campos": {
+        "costo": 150000.0,
+        "fechaEntrada": "2026-12-08T15:00:00",
+        "fechaSalida": "2026-12-12T12:00:00",
+        "miItinerarioTransporte": {
+          "$ref": 85
+        },
+        "miHabitacion": {
+          "$ref": 56
+        }
+      }
+    },
+    {
+      "$id": 91,
+      "$tipo": "Modelos.ReservaHabitacion",
+      "campos": {
+        "costo": 400000.0,
+        "fechaEntrada": "2026-12-21T14:00:00",
+        "fechaSalida": "2026-12-26T12:00:00",
+        "miItinerarioTransporte": {
+          "$ref": 86
+        },
+        "miHabitacion": {
+          "$ref": 60
+        }
+      }
+    },
+    {
+      "$id": 92,
+      "$tipo": "Modelos.ReservaHabitacion",
+      "campos": {
+        "costo": 310000.0,
+        "fechaEntrada": "2026-12-30T14:00:00",
+        "fechaSalida": "2027-01-02T12:00:00",
+        "miItinerarioTransporte": {
+          "$ref": 87
+        },
+        "miHabitacion": {
+          "$ref": 61
+        }
+      }
+    },
+    {
+      "$id": 93,
+      "$tipo": "Modelos.ReservaHabitacion",
+      "campos": {
+        "costo": 120000.0,
+        "fechaEntrada": "2026-12-12T16:00:00",
+        "fechaSalida": "2026-12-14T11:00:00",
+        "miItinerarioTransporte": {
+          "$ref": 88
+        },
+        "miHabitacion": {
+          "$ref": 63
+        }
+      }
     }
   ]
 }

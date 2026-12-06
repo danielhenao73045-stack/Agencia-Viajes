@@ -3,6 +3,7 @@ package Vistas;
 import Modelos.*;
 
 import java.time.LocalDateTime;
+import java.util.LinkedList;
 import java.util.Scanner;
 
 public class VistaViaje {
@@ -24,10 +25,10 @@ public class VistaViaje {
                 System.out.println("3. Crear viaje");
                 System.out.println("4. Actualizar viaje");
                 System.out.println("5. Eliminar viaje");
-                System.out.println("6. Agregar participante a viaje");
-                System.out.println("7. Agregar tramo a viaje");
-                System.out.println("8. Reservar habitacion en un tramo");
-                System.out.println("9. Contratar plan en viaje");
+                System.out.println("6. Gestionar participantes");
+                System.out.println("7. Gestionar tramos");
+                System.out.println("8. Gestionar reservas de habitaciones");
+                System.out.println("9. Gestionar planes contratados");
                 System.out.println("0. Salir");
                 opcion = lector.nextInt();
 
@@ -42,13 +43,13 @@ public class VistaViaje {
                 } else if (opcion == 5) {
                     this.eliminarViaje();
                 } else if (opcion == 6) {
-                    this.agregarParticipante();
+                    this.menuParticipantes();
                 } else if (opcion == 7) {
-                    this.agregarTramo();
+                    this.menuTramos();
                 } else if (opcion == 8) {
-                    this.reservarHabitacion();
+                    this.menuReservas();
                 } else if (opcion == 9) {
-                    this.contratarPlan();
+                    this.menuPlanesContratados();
                 } else if (opcion == 0) {
                     bandera = false;
                 } else {
@@ -168,7 +169,7 @@ public class VistaViaje {
             if (encontrado == null) {
                 System.out.println("Viaje no encontrado");
             } else {
-                this.laAgencia.getMisViajes().remove(encontrado);
+                this.laAgencia.eliminarViaje(encontrado);
             }
         } catch (Exception e) {
             System.out.println("Valor invalido");
@@ -315,6 +316,665 @@ public class VistaViaje {
             plan.getMisPlanesContratados().add(nuevo);
         } catch (Exception e) {
             System.out.println("Error al contratar plan");
+        }
+    }
+
+    // ==================================================================
+    // Auxiliares
+    // ==================================================================
+
+    private Viaje pedirViaje(Scanner lector) {
+        System.out.println("Ingrese el id del viaje: ");
+        Viaje viaje = this.laAgencia.buscarViaje(lector.nextInt());
+        if (viaje == null) {
+            System.out.println("Viaje no encontrado");
+        }
+        return viaje;
+    }
+
+    private String nombreMunicipio(Municipio m) {
+        return m == null ? "?" : m.getNombre();
+    }
+
+    private ItinerarioTransporte buscarTramoEnViaje(Viaje viaje, int idTramo) {
+        for (ItinerarioTransporte actual : viaje.getMisItinerariosTransporte()) {
+            if (actual.getId() == idTramo) {
+                return actual;
+            }
+        }
+        return null;
+    }
+
+    private LinkedList<ReservaHabitacion> reservasDelViaje(Viaje viaje) {
+        LinkedList<ReservaHabitacion> todas = new LinkedList<>();
+        for (ItinerarioTransporte it : viaje.getMisItinerariosTransporte()) {
+            todas.addAll(it.getMisReservas());
+        }
+        return todas;
+    }
+
+    private String describirTramo(ItinerarioTransporte it) {
+        String ruta = "sin trayecto";
+        if (it.getMiTrayecto() != null) {
+            ruta = nombreMunicipio(it.getMiTrayecto().getMiMunicipioOrigen())
+                    + " -> " + nombreMunicipio(it.getMiTrayecto().getMiMunicipioDestino());
+        }
+        String servicio = "sin servicio";
+        if (it.getMiServicioTransporte() != null) {
+            ServicioTransporte st = it.getMiServicioTransporte();
+            servicio = "servicio " + st.getId();
+            if (st.getMiVehiculo() != null) {
+                servicio += " (" + st.getMiVehiculo().getTipoTransporte()
+                        + ", " + st.getMiVehiculo().getEmpresaProveedora() + ")";
+            }
+        }
+        return "Tramo [" + it.getId() + "] Orden: " + it.getOrden() + " | " + ruta + " | " + servicio
+                + " | Reservas: " + it.getMisReservas().size();
+    }
+
+    private String describirReserva(ReservaHabitacion r) {
+        String hab = "sin habitacion";
+        if (r.getMiHabitacion() != null) {
+            hab = "Hab. " + r.getMiHabitacion().getNumero();
+            if (r.getMiHabitacion().getMiHotel() != null) {
+                hab += " de " + r.getMiHabitacion().getMiHotel().getNombre();
+            }
+        }
+        String tramo = r.getMiItinerarioTransporte() != null
+                ? String.valueOf(r.getMiItinerarioTransporte().getId()) : "?";
+        return "Tramo " + tramo + " | " + hab + " | Costo: " + r.getCosto()
+                + " | Entrada: " + r.getFechaEntrada() + " | Salida: " + r.getFechaSalida();
+    }
+
+    // ==================================================================
+    // Participantes
+    // ==================================================================
+
+    public void menuParticipantes() {
+        boolean bandera = true;
+        Scanner lector = new Scanner(System.in);
+        while (bandera) {
+            try {
+                System.out.println("\n--- Participantes ---");
+                System.out.println("1. Listar participantes de un viaje");
+                System.out.println("2. Buscar participante");
+                System.out.println("3. Agregar participante a un viaje");
+                System.out.println("4. Actualizar participante");
+                System.out.println("5. Eliminar participante");
+                System.out.println("0. Volver");
+                int opcion = lector.nextInt();
+
+                if (opcion == 1) {
+                    this.listarParticipantes();
+                } else if (opcion == 2) {
+                    this.buscarParticipante();
+                } else if (opcion == 3) {
+                    this.agregarParticipante();
+                } else if (opcion == 4) {
+                    this.actualizarParticipante();
+                } else if (opcion == 5) {
+                    this.eliminarParticipante();
+                } else if (opcion == 0) {
+                    bandera = false;
+                } else {
+                    System.out.println("Ingrese una opcion valida");
+                }
+            } catch (Exception e) {
+                System.out.println("Error");
+                lector.nextLine();
+            }
+        }
+    }
+
+    private String describirParticipante(Participante p) {
+        String cliente = p.getMiCliente() != null
+                ? p.getMiCliente().getNombre() + " (id " + p.getMiCliente().getId() + ")" : "Sin cliente";
+        return "Participante [" + p.getId() + "] " + cliente + " - Rol: " + p.getRol();
+    }
+
+    private Participante buscarParticipanteEnViaje(Viaje viaje, int idParticipante) {
+        for (Participante p : viaje.getMisParticipantes()) {
+            if (p.getId() == idParticipante) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    public void listarParticipantes() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            if (viaje.getMisParticipantes().isEmpty()) {
+                System.out.println("El viaje no tiene participantes");
+            }
+            for (Participante p : viaje.getMisParticipantes()) {
+                System.out.println(this.describirParticipante(p));
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void buscarParticipante() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            System.out.println("Ingrese el id del participante: ");
+            Participante p = this.buscarParticipanteEnViaje(viaje, lector.nextInt());
+            if (p == null) {
+                System.out.println("Participante no encontrado en ese viaje");
+            } else {
+                System.out.println(this.describirParticipante(p));
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void actualizarParticipante() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            System.out.println("Ingrese el id del participante a actualizar: ");
+            Participante p = this.buscarParticipanteEnViaje(viaje, lector.nextInt());
+            if (p == null) {
+                System.out.println("Participante no encontrado en ese viaje");
+                return;
+            }
+            System.out.println("Ingrese el nuevo rol: ");
+            p.setRol(lector.next());
+
+            System.out.println("Ingrese el id del nuevo cliente (0 para mantener el actual): ");
+            int idCliente = lector.nextInt();
+            if (idCliente != 0) {
+                Usuario u = this.laAgencia.buscarUsuario(idCliente);
+                if (u instanceof Cliente) {
+                    Cliente nuevoCliente = (Cliente) u;
+                    if (p.getMiCliente() != null && p.getMiCliente().getMisParticipantes() != null) {
+                        p.getMiCliente().getMisParticipantes().remove(p);
+                    }
+                    p.setMiCliente(nuevoCliente);
+                    nuevoCliente.agregarParticipante(p);
+                } else {
+                    System.out.println("Cliente no encontrado, se mantiene el actual");
+                }
+            }
+            System.out.println("Participante actualizado");
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void eliminarParticipante() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            System.out.println("Ingrese el id del participante a eliminar: ");
+            Participante p = this.buscarParticipanteEnViaje(viaje, lector.nextInt());
+            if (p == null) {
+                System.out.println("Participante no encontrado en ese viaje");
+            } else {
+                this.laAgencia.eliminarParticipante(p);
+                System.out.println("Participante eliminado");
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    // ==================================================================
+    // Tramos (ItinerarioTransporte)
+    // ==================================================================
+
+    public void menuTramos() {
+        boolean bandera = true;
+        Scanner lector = new Scanner(System.in);
+        while (bandera) {
+            try {
+                System.out.println("\n--- Tramos del viaje ---");
+                System.out.println("1. Listar tramos de un viaje");
+                System.out.println("2. Buscar tramo");
+                System.out.println("3. Agregar tramo a un viaje");
+                System.out.println("4. Actualizar tramo");
+                System.out.println("5. Eliminar tramo");
+                System.out.println("0. Volver");
+                int opcion = lector.nextInt();
+
+                if (opcion == 1) {
+                    this.listarTramos();
+                } else if (opcion == 2) {
+                    this.buscarTramo();
+                } else if (opcion == 3) {
+                    this.agregarTramo();
+                } else if (opcion == 4) {
+                    this.actualizarTramo();
+                } else if (opcion == 5) {
+                    this.eliminarTramo();
+                } else if (opcion == 0) {
+                    bandera = false;
+                } else {
+                    System.out.println("Ingrese una opcion valida");
+                }
+            } catch (Exception e) {
+                System.out.println("Error");
+                lector.nextLine();
+            }
+        }
+    }
+
+    public void listarTramos() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            if (viaje.getMisItinerariosTransporte().isEmpty()) {
+                System.out.println("El viaje no tiene tramos");
+            }
+            for (ItinerarioTransporte it : viaje.getMisItinerariosTransporte()) {
+                System.out.println(this.describirTramo(it));
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void buscarTramo() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            System.out.println("Ingrese el id del tramo: ");
+            ItinerarioTransporte it = this.buscarTramoEnViaje(viaje, lector.nextInt());
+            if (it == null) {
+                System.out.println("Tramo no encontrado en ese viaje");
+            } else {
+                System.out.println(this.describirTramo(it));
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void actualizarTramo() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            System.out.println("Ingrese el id del tramo a actualizar: ");
+            ItinerarioTransporte it = this.buscarTramoEnViaje(viaje, lector.nextInt());
+            if (it == null) {
+                System.out.println("Tramo no encontrado en ese viaje");
+                return;
+            }
+            System.out.println("Ingrese el nuevo orden: ");
+            it.setOrden(lector.next());
+
+            System.out.println("Ingrese el id del nuevo trayecto (0 para mantener el actual): ");
+            int idTrayecto = lector.nextInt();
+            if (idTrayecto != 0) {
+                Trayecto nuevo = this.laAgencia.buscarTrayecto(idTrayecto);
+                if (nuevo == null) {
+                    System.out.println("Trayecto no encontrado, se mantiene el actual");
+                } else {
+                    if (it.getMiTrayecto() != null && it.getMiTrayecto().getMisItinerariosTransporte() != null) {
+                        it.getMiTrayecto().getMisItinerariosTransporte().remove(it);
+                    }
+                    it.setMiTrayecto(nuevo);
+                    nuevo.getMisItinerariosTransporte().add(it);
+                }
+            }
+
+            System.out.println("Ingrese el id del nuevo servicio de transporte (0 para mantener el actual): ");
+            int idServicio = lector.nextInt();
+            if (idServicio != 0) {
+                ServicioTransporte nuevo = this.laAgencia.buscarServicioTransporte(idServicio);
+                if (nuevo == null) {
+                    System.out.println("Servicio no encontrado, se mantiene el actual");
+                } else {
+                    if (it.getMiServicioTransporte() != null
+                            && it.getMiServicioTransporte().getMisItinerariosTransporte() != null) {
+                        it.getMiServicioTransporte().getMisItinerariosTransporte().remove(it);
+                    }
+                    it.setMiServicioTransporte(nuevo);
+                    nuevo.getMisItinerariosTransporte().add(it);
+                }
+            }
+            System.out.println("Tramo actualizado");
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void eliminarTramo() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            System.out.println("Ingrese el id del tramo a eliminar (se eliminan tambien sus reservas): ");
+            ItinerarioTransporte it = this.buscarTramoEnViaje(viaje, lector.nextInt());
+            if (it == null) {
+                System.out.println("Tramo no encontrado en ese viaje");
+            } else {
+                this.laAgencia.eliminarTramo(it);
+                System.out.println("Tramo eliminado");
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    // ==================================================================
+    // Reservas de habitacion
+    // ==================================================================
+
+    public void menuReservas() {
+        boolean bandera = true;
+        Scanner lector = new Scanner(System.in);
+        while (bandera) {
+            try {
+                System.out.println("\n--- Reservas de habitaciones ---");
+                System.out.println("1. Listar reservas de un viaje");
+                System.out.println("2. Buscar reserva");
+                System.out.println("3. Reservar habitacion en un tramo");
+                System.out.println("4. Actualizar reserva");
+                System.out.println("5. Eliminar reserva");
+                System.out.println("0. Volver");
+                int opcion = lector.nextInt();
+
+                if (opcion == 1) {
+                    this.listarReservas();
+                } else if (opcion == 2) {
+                    this.buscarReserva();
+                } else if (opcion == 3) {
+                    this.reservarHabitacion();
+                } else if (opcion == 4) {
+                    this.actualizarReserva();
+                } else if (opcion == 5) {
+                    this.eliminarReserva();
+                } else if (opcion == 0) {
+                    bandera = false;
+                } else {
+                    System.out.println("Ingrese una opcion valida");
+                }
+            } catch (Exception e) {
+                System.out.println("Error");
+                lector.nextLine();
+            }
+        }
+    }
+
+    public void listarReservas() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            LinkedList<ReservaHabitacion> todas = this.reservasDelViaje(viaje);
+            if (todas.isEmpty()) {
+                System.out.println("El viaje no tiene reservas");
+            }
+            int numero = 1;
+            for (ReservaHabitacion r : todas) {
+                System.out.println(numero + ". " + this.describirReserva(r));
+                numero++;
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    private ReservaHabitacion pedirReserva(Scanner lector, Viaje viaje) {
+        LinkedList<ReservaHabitacion> todas = this.reservasDelViaje(viaje);
+        if (todas.isEmpty()) {
+            System.out.println("El viaje no tiene reservas");
+            return null;
+        }
+        int numero = 1;
+        for (ReservaHabitacion r : todas) {
+            System.out.println(numero + ". " + this.describirReserva(r));
+            numero++;
+        }
+        System.out.println("Ingrese el numero de la reserva: ");
+        int elegida = lector.nextInt();
+        if (elegida < 1 || elegida > todas.size()) {
+            System.out.println("Numero de reserva no valido");
+            return null;
+        }
+        return todas.get(elegida - 1);
+    }
+
+    public void buscarReserva() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            ReservaHabitacion r = this.pedirReserva(lector, viaje);
+            if (r != null) {
+                System.out.println(this.describirReserva(r));
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void actualizarReserva() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            ReservaHabitacion r = this.pedirReserva(lector, viaje);
+            if (r == null) return;
+
+            System.out.println("Ingrese el nuevo costo: ");
+            double costo = lector.nextDouble();
+            System.out.println("Ingrese la nueva fecha entrada (ejemplo 2026-12-10T15:00): ");
+            LocalDateTime entrada = LocalDateTime.parse(lector.next());
+            System.out.println("Ingrese la nueva fecha salida (ejemplo 2026-12-12T12:00): ");
+            LocalDateTime salida = LocalDateTime.parse(lector.next());
+            if (!salida.isAfter(entrada)) {
+                System.out.println("La fecha de salida debe ser posterior a la de entrada. No se actualizo la reserva");
+                return;
+            }
+
+            System.out.println("Ingrese el id del nuevo hotel (0 para mantener la habitacion actual): ");
+            int idHotel = lector.nextInt();
+            Habitacion nuevaHabitacion = null;
+            if (idHotel != 0) {
+                Hotel hotel = this.laAgencia.buscarHotel(idHotel);
+                if (hotel == null) {
+                    System.out.println("Hotel no encontrado. No se actualizo la reserva");
+                    return;
+                }
+                System.out.println("Ingrese el id de la nueva habitacion: ");
+                nuevaHabitacion = hotel.buscarHabitacion(lector.nextInt());
+                if (nuevaHabitacion == null) {
+                    System.out.println("Habitacion no encontrada. No se actualizo la reserva");
+                    return;
+                }
+            }
+
+            r.setCosto(costo);
+            r.setFechaEntrada(entrada);
+            r.setFechaSalida(salida);
+            if (nuevaHabitacion != null) {
+                if (r.getMiHabitacion() != null && r.getMiHabitacion().getMisReservas() != null) {
+                    r.getMiHabitacion().getMisReservas().remove(r);
+                }
+                r.setMiHabitacion(nuevaHabitacion);
+                nuevaHabitacion.agregarReserva(r);
+            }
+            System.out.println("Reserva actualizada");
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void eliminarReserva() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            ReservaHabitacion r = this.pedirReserva(lector, viaje);
+            if (r != null) {
+                this.laAgencia.eliminarReserva(r);
+                System.out.println("Reserva eliminada");
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    // ==================================================================
+    // Planes contratados
+    // ==================================================================
+
+    public void menuPlanesContratados() {
+        boolean bandera = true;
+        Scanner lector = new Scanner(System.in);
+        while (bandera) {
+            try {
+                System.out.println("\n--- Planes contratados ---");
+                System.out.println("1. Listar planes contratados de un viaje");
+                System.out.println("2. Buscar plan contratado");
+                System.out.println("3. Contratar plan en un viaje");
+                System.out.println("4. Actualizar plan contratado");
+                System.out.println("5. Eliminar plan contratado");
+                System.out.println("0. Volver");
+                int opcion = lector.nextInt();
+
+                if (opcion == 1) {
+                    this.listarPlanesContratados();
+                } else if (opcion == 2) {
+                    this.buscarPlanContratado();
+                } else if (opcion == 3) {
+                    this.contratarPlan();
+                } else if (opcion == 4) {
+                    this.actualizarPlanContratado();
+                } else if (opcion == 5) {
+                    this.eliminarPlanContratado();
+                } else if (opcion == 0) {
+                    bandera = false;
+                } else {
+                    System.out.println("Ingrese una opcion valida");
+                }
+            } catch (Exception e) {
+                System.out.println("Error");
+                lector.nextLine();
+            }
+        }
+    }
+
+    private String describirPlanContratado(PlanContratado pc) {
+        String plan = pc.getMiPlan() != null
+                ? pc.getMiPlan().getNombre() + " (id " + pc.getMiPlan().getId() + ")" : "sin plan";
+        return "Plan: " + plan + " | Costo: " + pc.getCosto() + " | Contratado: " + pc.getFechaContratacion();
+    }
+
+    public void listarPlanesContratados() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            if (viaje.getMisPlanesContratados().isEmpty()) {
+                System.out.println("El viaje no tiene planes contratados");
+            }
+            int numero = 1;
+            for (PlanContratado pc : viaje.getMisPlanesContratados()) {
+                System.out.println(numero + ". " + this.describirPlanContratado(pc));
+                numero++;
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    private PlanContratado pedirPlanContratado(Scanner lector, Viaje viaje) {
+        if (viaje.getMisPlanesContratados().isEmpty()) {
+            System.out.println("El viaje no tiene planes contratados");
+            return null;
+        }
+        int numero = 1;
+        for (PlanContratado pc : viaje.getMisPlanesContratados()) {
+            System.out.println(numero + ". " + this.describirPlanContratado(pc));
+            numero++;
+        }
+        System.out.println("Ingrese el numero del plan contratado: ");
+        int elegido = lector.nextInt();
+        if (elegido < 1 || elegido > viaje.getMisPlanesContratados().size()) {
+            System.out.println("Numero no valido");
+            return null;
+        }
+        return viaje.getMisPlanesContratados().get(elegido - 1);
+    }
+
+    public void buscarPlanContratado() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            PlanContratado pc = this.pedirPlanContratado(lector, viaje);
+            if (pc != null) {
+                System.out.println(this.describirPlanContratado(pc));
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void actualizarPlanContratado() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            PlanContratado pc = this.pedirPlanContratado(lector, viaje);
+            if (pc == null) return;
+
+            System.out.println("Ingrese el nuevo costo: ");
+            double costo = lector.nextDouble();
+            System.out.println("Ingrese la nueva fecha de contratacion (ejemplo 2026-12-05T10:00): ");
+            LocalDateTime fecha = LocalDateTime.parse(lector.next());
+            System.out.println("Ingrese el id del nuevo plan (0 para mantener el actual): ");
+            int idPlan = lector.nextInt();
+            Plan nuevoPlan = null;
+            if (idPlan != 0) {
+                nuevoPlan = this.laAgencia.buscarPlan(idPlan);
+                if (nuevoPlan == null) {
+                    System.out.println("Plan no encontrado. No se actualizo el plan contratado");
+                    return;
+                }
+            }
+
+            pc.setCosto(costo);
+            pc.setFechaContratacion(fecha);
+            if (nuevoPlan != null) {
+                if (pc.getMiPlan() != null && pc.getMiPlan().getMisPlanesContratados() != null) {
+                    pc.getMiPlan().getMisPlanesContratados().remove(pc);
+                }
+                pc.setMiPlan(nuevoPlan);
+                nuevoPlan.getMisPlanesContratados().add(pc);
+            }
+            System.out.println("Plan contratado actualizado");
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
+        }
+    }
+
+    public void eliminarPlanContratado() {
+        Scanner lector = new Scanner(System.in);
+        try {
+            Viaje viaje = this.pedirViaje(lector);
+            if (viaje == null) return;
+            PlanContratado pc = this.pedirPlanContratado(lector, viaje);
+            if (pc != null) {
+                this.laAgencia.eliminarPlanContratado(pc);
+                System.out.println("Plan contratado eliminado");
+            }
+        } catch (Exception e) {
+            System.out.println("Valor invalido");
         }
     }
 

@@ -4,6 +4,9 @@ import java.io.Serializable;
 import java.util.LinkedList;
 
 public class Agencia implements Serializable {
+    // Se fija para que los archivos agencia.dat guardados antes de agregar metodos sigan siendo legibles.
+    private static final long serialVersionUID = -7999101915163033341L;
+
     private int id;
     private String nombre;
     private LinkedList<Usuario> misUsuarios;
@@ -75,6 +78,21 @@ public class Agencia implements Serializable {
 
     public boolean eliminarUsuario(Usuario viejo) {
         asegurarListasInicializadas();
+        if (viejo instanceof Cliente) {
+            Cliente cliente = (Cliente) viejo;
+            if (cliente.getMisParticipantes() != null) {
+                for (Participante p : new LinkedList<>(cliente.getMisParticipantes())) {
+                    this.eliminarParticipante(p);
+                }
+            }
+        } else if (viejo instanceof Guia) {
+            Guia guia = (Guia) viejo;
+            if (guia.getMisAsignaciones() != null) {
+                for (AsignacionTour a : new LinkedList<>(guia.getMisAsignaciones())) {
+                    this.eliminarAsignacion(a);
+                }
+            }
+        }
         return this.misUsuarios.remove(viejo);
     }
 
@@ -225,6 +243,126 @@ public class Agencia implements Serializable {
             }
         }
         return respuesta;
+    }
+
+    // ------------------------------------------------------------------
+    // Eliminaciones que limpian las asociaciones en ambos sentidos
+    // ------------------------------------------------------------------
+
+    private static <T> void quitar(LinkedList<T> lista, T elemento) {
+        if (lista != null) {
+            lista.remove(elemento);
+        }
+    }
+
+    public void eliminarParticipante(Participante p) {
+        if (p == null) return;
+        if (p.getMiViaje() != null) quitar(p.getMiViaje().getMisParticipantes(), p);
+        if (p.getMiCliente() != null) quitar(p.getMiCliente().getMisParticipantes(), p);
+        p.setMiViaje(null);
+        p.setMiCliente(null);
+    }
+
+    public void eliminarReserva(ReservaHabitacion r) {
+        if (r == null) return;
+        if (r.getMiItinerarioTransporte() != null) quitar(r.getMiItinerarioTransporte().getMisReservas(), r);
+        if (r.getMiHabitacion() != null) quitar(r.getMiHabitacion().getMisReservas(), r);
+        r.setMiItinerarioTransporte(null);
+        r.setMiHabitacion(null);
+    }
+
+    public void eliminarTramo(ItinerarioTransporte it) {
+        if (it == null) return;
+        if (it.getMisReservas() != null) {
+            for (ReservaHabitacion r : new LinkedList<>(it.getMisReservas())) {
+                this.eliminarReserva(r);
+            }
+        }
+        if (it.getMiViaje() != null) quitar(it.getMiViaje().getMisItinerariosTransporte(), it);
+        if (it.getMiTrayecto() != null) quitar(it.getMiTrayecto().getMisItinerariosTransporte(), it);
+        if (it.getMiServicioTransporte() != null) quitar(it.getMiServicioTransporte().getMisItinerariosTransporte(), it);
+        it.setMiViaje(null);
+        it.setMiTrayecto(null);
+        it.setMiServicioTransporte(null);
+    }
+
+    public void eliminarPlanContratado(PlanContratado pc) {
+        if (pc == null) return;
+        if (pc.getMiViaje() != null) quitar(pc.getMiViaje().getMisPlanesContratados(), pc);
+        if (pc.getMiPlan() != null) quitar(pc.getMiPlan().getMisPlanesContratados(), pc);
+        pc.setMiViaje(null);
+        pc.setMiPlan(null);
+    }
+
+    public void eliminarPlanActividad(PlanActividad pa) {
+        if (pa == null) return;
+        if (pa.getMiPlan() != null) quitar(pa.getMiPlan().getMisPlanActividades(), pa);
+        if (pa.getMiActividadTuristica() != null) quitar(pa.getMiActividadTuristica().getMisPlanActividades(), pa);
+        pa.setMiPlan(null);
+        pa.setMiActividadTuristica(null);
+    }
+
+    public void eliminarAsignacion(AsignacionTour a) {
+        if (a == null) return;
+        if (a.getMiGuia() != null) quitar(a.getMiGuia().getMisAsignaciones(), a);
+        if (a.getMiActividadTuristica() != null) quitar(a.getMiActividadTuristica().getMisAsignaciones(), a);
+        a.setMiGuia(null);
+        a.setMiActividadTuristica(null);
+    }
+
+    public boolean eliminarViaje(Viaje viejo) {
+        asegurarListasInicializadas();
+        if (viejo == null) return false;
+        if (viejo.getMisItinerariosTransporte() != null) {
+            for (ItinerarioTransporte it : new LinkedList<>(viejo.getMisItinerariosTransporte())) {
+                this.eliminarTramo(it);
+            }
+        }
+        if (viejo.getMisPlanesContratados() != null) {
+            for (PlanContratado pc : new LinkedList<>(viejo.getMisPlanesContratados())) {
+                this.eliminarPlanContratado(pc);
+            }
+        }
+        if (viejo.getMisParticipantes() != null) {
+            for (Participante p : new LinkedList<>(viejo.getMisParticipantes())) {
+                this.eliminarParticipante(p);
+            }
+        }
+        return this.misViajes.remove(viejo);
+    }
+
+    public boolean eliminarPlan(Plan viejo) {
+        asegurarListasInicializadas();
+        if (viejo == null) return false;
+        if (viejo.getMisPlanActividades() != null) {
+            for (PlanActividad pa : new LinkedList<>(viejo.getMisPlanActividades())) {
+                this.eliminarPlanActividad(pa);
+            }
+        }
+        if (viejo.getMisPlanesContratados() != null) {
+            for (PlanContratado pc : new LinkedList<>(viejo.getMisPlanesContratados())) {
+                this.eliminarPlanContratado(pc);
+            }
+        }
+        return this.misPlanes.remove(viejo);
+    }
+
+    public boolean eliminarActividad(ActividadTuristica vieja) {
+        asegurarListasInicializadas();
+        if (vieja == null) return false;
+        if (vieja.getMisPlanActividades() != null) {
+            for (PlanActividad pa : new LinkedList<>(vieja.getMisPlanActividades())) {
+                this.eliminarPlanActividad(pa);
+            }
+        }
+        if (vieja.getMisAsignaciones() != null) {
+            for (AsignacionTour a : new LinkedList<>(vieja.getMisAsignaciones())) {
+                this.eliminarAsignacion(a);
+            }
+        }
+        if (vieja.getMiMunicipio() != null) quitar(vieja.getMiMunicipio().getMisactividadesTuristicas(), vieja);
+        vieja.setMiMunicipio(null);
+        return this.misActividades.remove(vieja);
     }
 
     public void reconstruirReferencias() {

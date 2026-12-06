@@ -43,10 +43,16 @@ Main {
             if (laAgencia == null) {
 
                 if (new File("agencia.dat").exists()) {
-                    laAgencia = almacen.cargar();
-                } else if (new File("agencia.json").exists()) {
+                    try {
+                        laAgencia = almacen.cargar();
+                    } catch (Exception e) {
+                        System.out.println("No se pudo leer agencia.dat (" + e + "). Se intenta con agencia.json");
+                    }
+                }
+                if (laAgencia == null && new File("agencia.json").exists()) {
                     laAgencia = almacenJson.cargar();
-                } else {
+                }
+                if (laAgencia == null) {
                     System.out.println("Ingrese el id de la agencia: ");
                     int id = lector.nextInt();
                     System.out.println("Ingrese el nombre de la agencia: ");
