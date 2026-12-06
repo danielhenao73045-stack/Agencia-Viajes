@@ -15,8 +15,7 @@ public class AlmacenamientoBinario implements Almacenamiento {
     private static final String ARCHIVO = "agencia.dat";
     private static final String TEMPORAL = "agencia.dat.tmp";
 
-    // Se escribe en un archivo temporal y solo si todo salio bien se reemplaza
-    // agencia.dat, para no dejar nunca un archivo a medias.
+
     @Override
     public void guardar(Agencia laAgencia) throws Exception {
         Path temporal = Paths.get(TEMPORAL);

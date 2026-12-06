@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.LinkedList;
 
 public class Agencia implements Serializable {
-    // Se fija para que los archivos agencia.dat guardados antes de agregar metodos sigan siendo legibles.
+
     private static final long serialVersionUID = -7999101915163033341L;
 
     private int id;
@@ -245,28 +245,26 @@ public class Agencia implements Serializable {
         return respuesta;
     }
 
-    // ------------------------------------------------------------------
-    // Eliminaciones que limpian las asociaciones en ambos sentidos
-    // ------------------------------------------------------------------
-
-    private static <T> void quitar(LinkedList<T> lista, T elemento) {
-        if (lista != null) {
-            lista.remove(elemento);
-        }
-    }
-
     public void eliminarParticipante(Participante p) {
         if (p == null) return;
-        if (p.getMiViaje() != null) quitar(p.getMiViaje().getMisParticipantes(), p);
-        if (p.getMiCliente() != null) quitar(p.getMiCliente().getMisParticipantes(), p);
+        if (p.getMiViaje() != null && p.getMiViaje().getMisParticipantes() != null) {
+            p.getMiViaje().getMisParticipantes().remove(p);
+        }
+        if (p.getMiCliente() != null && p.getMiCliente().getMisParticipantes() != null) {
+            p.getMiCliente().getMisParticipantes().remove(p);
+        }
         p.setMiViaje(null);
         p.setMiCliente(null);
     }
 
     public void eliminarReserva(ReservaHabitacion r) {
         if (r == null) return;
-        if (r.getMiItinerarioTransporte() != null) quitar(r.getMiItinerarioTransporte().getMisReservas(), r);
-        if (r.getMiHabitacion() != null) quitar(r.getMiHabitacion().getMisReservas(), r);
+        if (r.getMiItinerarioTransporte() != null && r.getMiItinerarioTransporte().getMisReservas() != null) {
+            r.getMiItinerarioTransporte().getMisReservas().remove(r);
+        }
+        if (r.getMiHabitacion() != null && r.getMiHabitacion().getMisReservas() != null) {
+            r.getMiHabitacion().getMisReservas().remove(r);
+        }
         r.setMiItinerarioTransporte(null);
         r.setMiHabitacion(null);
     }
@@ -278,9 +276,15 @@ public class Agencia implements Serializable {
                 this.eliminarReserva(r);
             }
         }
-        if (it.getMiViaje() != null) quitar(it.getMiViaje().getMisItinerariosTransporte(), it);
-        if (it.getMiTrayecto() != null) quitar(it.getMiTrayecto().getMisItinerariosTransporte(), it);
-        if (it.getMiServicioTransporte() != null) quitar(it.getMiServicioTransporte().getMisItinerariosTransporte(), it);
+        if (it.getMiViaje() != null && it.getMiViaje().getMisItinerariosTransporte() != null) {
+            it.getMiViaje().getMisItinerariosTransporte().remove(it);
+        }
+        if (it.getMiTrayecto() != null && it.getMiTrayecto().getMisItinerariosTransporte() != null) {
+            it.getMiTrayecto().getMisItinerariosTransporte().remove(it);
+        }
+        if (it.getMiServicioTransporte() != null && it.getMiServicioTransporte().getMisItinerariosTransporte() != null) {
+            it.getMiServicioTransporte().getMisItinerariosTransporte().remove(it);
+        }
         it.setMiViaje(null);
         it.setMiTrayecto(null);
         it.setMiServicioTransporte(null);
@@ -288,24 +292,36 @@ public class Agencia implements Serializable {
 
     public void eliminarPlanContratado(PlanContratado pc) {
         if (pc == null) return;
-        if (pc.getMiViaje() != null) quitar(pc.getMiViaje().getMisPlanesContratados(), pc);
-        if (pc.getMiPlan() != null) quitar(pc.getMiPlan().getMisPlanesContratados(), pc);
+        if (pc.getMiViaje() != null && pc.getMiViaje().getMisPlanesContratados() != null) {
+            pc.getMiViaje().getMisPlanesContratados().remove(pc);
+        }
+        if (pc.getMiPlan() != null && pc.getMiPlan().getMisPlanesContratados() != null) {
+            pc.getMiPlan().getMisPlanesContratados().remove(pc);
+        }
         pc.setMiViaje(null);
         pc.setMiPlan(null);
     }
 
     public void eliminarPlanActividad(PlanActividad pa) {
         if (pa == null) return;
-        if (pa.getMiPlan() != null) quitar(pa.getMiPlan().getMisPlanActividades(), pa);
-        if (pa.getMiActividadTuristica() != null) quitar(pa.getMiActividadTuristica().getMisPlanActividades(), pa);
+        if (pa.getMiPlan() != null && pa.getMiPlan().getMisPlanActividades() != null) {
+            pa.getMiPlan().getMisPlanActividades().remove(pa);
+        }
+        if (pa.getMiActividadTuristica() != null && pa.getMiActividadTuristica().getMisPlanActividades() != null) {
+            pa.getMiActividadTuristica().getMisPlanActividades().remove(pa);
+        }
         pa.setMiPlan(null);
         pa.setMiActividadTuristica(null);
     }
 
     public void eliminarAsignacion(AsignacionTour a) {
         if (a == null) return;
-        if (a.getMiGuia() != null) quitar(a.getMiGuia().getMisAsignaciones(), a);
-        if (a.getMiActividadTuristica() != null) quitar(a.getMiActividadTuristica().getMisAsignaciones(), a);
+        if (a.getMiGuia() != null && a.getMiGuia().getMisAsignaciones() != null) {
+            a.getMiGuia().getMisAsignaciones().remove(a);
+        }
+        if (a.getMiActividadTuristica() != null && a.getMiActividadTuristica().getMisAsignaciones() != null) {
+            a.getMiActividadTuristica().getMisAsignaciones().remove(a);
+        }
         a.setMiGuia(null);
         a.setMiActividadTuristica(null);
     }
@@ -360,7 +376,9 @@ public class Agencia implements Serializable {
                 this.eliminarAsignacion(a);
             }
         }
-        if (vieja.getMiMunicipio() != null) quitar(vieja.getMiMunicipio().getMisactividadesTuristicas(), vieja);
+        if (vieja.getMiMunicipio() != null && vieja.getMiMunicipio().getMisactividadesTuristicas() != null) {
+            vieja.getMiMunicipio().getMisactividadesTuristicas().remove(vieja);
+        }
         vieja.setMiMunicipio(null);
         return this.misActividades.remove(vieja);
     }

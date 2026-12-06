@@ -1054,18 +1054,3 @@ El proyecto también puede ejecutarse desde IntelliJ:
 
 Los datos se leen y escriben desde el directorio desde el cual se ejecuta Java.
 
-## 19. Recomendaciones de mejora
-
-- Implementar los métodos `calcularCosto()`.
-- Corregir fechas de inicio y fin en `ReservaHabitacion`.
-- Reparar la deserialización JSON propia.
-- Añadir constructores vacíos o una fábrica de instancias.
-- Crear pruebas para los doce reportes.
-- Crear pruebas de persistencia y reconstrucción de referencias.
-- Validar fechas y rangos numéricos.
-- Validar disponibilidad de habitaciones y vehículos.
-- Evitar eliminar entidades sin limpiar todas sus asociaciones.
-- Separar lógica de negocio de la capa de consola.
-- Añadir mensajes de error más específicos.
-- Crear una clase de reporte independiente de `VistaReportes`.
-*/
