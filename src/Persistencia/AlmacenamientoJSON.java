@@ -2,9 +2,9 @@ package Persistencia;
 
 import Modelos.*;
 import com.google.gson.*;
-import sun.misc.Unsafe;
 
 import java.io.BufferedWriter;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
@@ -15,265 +15,273 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.LinkedList;
-import java.util.Map;
 
-/**
- * Persistencia en JSON que conserva las relaciones entre objetos.
- *
- * Formato: cada objeto del modelo se escribe UNA sola vez en la lista "objetos"
- * con un identificador ("$id"), su clase ("$tipo") y sus campos. Cuando un campo
- * apunta a otro objeto (por ejemplo miCliente, miTrayecto, miHabitacion...) se
- * escribe {"$ref": id}. Al cargar se crean primero todas las instancias y luego
- * se enlazan las referencias, de modo que el grafo queda igual que antes de guardar
- * (incluidas las referencias circulares).
- *
- * Tambien sabe leer el formato antiguo (sin "objetos") para no perder datos viejos.
- */
 public class AlmacenamientoJSON implements Almacenamiento {
 
-    private static final String ARCHIVO = "agencia.json";
-    private static final String TEMPORAL = "agencia.json.tmp";
-    private static final String FORMATO = "grafo-v1";
-
-    // ------------------------------------------------------------------ guardar
+    private String archivo = "agencia.json";
+    private String temporal = "agencia.json.tmp";
+    private String formato = "lista-objetos-v1";
 
     @Override
     public void guardar(Agencia laAgencia) throws Exception {
-        JsonObject documento = new Serializador().serializar(laAgencia);
+        JsonObject documento = this.serializarAgencia(laAgencia);
         Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-        Path temporal = Paths.get(TEMPORAL);
-        try (BufferedWriter archivo = Files.newBufferedWriter(temporal, StandardCharsets.UTF_8)) {
-            gson.toJson(documento, archivo);
-        } catch (Throwable e) {
-            Files.deleteIfExists(temporal);
+        Path rutaTemporal = Paths.get(this.temporal);
+        try {
+            BufferedWriter writer = Files.newBufferedWriter(rutaTemporal, StandardCharsets.UTF_8);
+            gson.toJson(documento, writer);
+            writer.close();
+        } catch (Exception e) {
+            Files.deleteIfExists(rutaTemporal);
             throw e;
         }
-        Files.move(temporal, Paths.get(ARCHIVO), StandardCopyOption.REPLACE_EXISTING);
+        Files.move(rutaTemporal, Paths.get(this.archivo), StandardCopyOption.REPLACE_EXISTING);
     }
-
-    // ------------------------------------------------------------------- cargar
 
     @Override
     public Agencia cargar() throws Exception {
-        String texto = Files.readString(Paths.get(ARCHIVO), StandardCharsets.UTF_8);
-        JsonObject documento = new JsonParser().parse(texto).getAsJsonObject();
+        String texto = Files.readString(Paths.get(this.archivo), StandardCharsets.UTF_8);
+        JsonParser parser = new JsonParser();
+        JsonElement raizElemento = parser.parse(texto);
+        JsonObject documento = raizElemento.getAsJsonObject();
 
         if (documento.has("objetos") && documento.has("raiz")) {
-            return new Deserializador().deserializar(documento);
+            return this.deserializarAgencia(documento);
         }
 
-        // Formato antiguo: se carga como antes y se reconstruyen las referencias que se puedan.
-        Agencia laAgencia = crearGsonAntiguo().fromJson(texto, Agencia.class);
+        Agencia laAgencia = this.crearGsonSimple().fromJson(texto, Agencia.class);
         if (laAgencia != null) {
             laAgencia.reconstruirReferencias();
         }
         return laAgencia;
     }
 
-    // ----------------------------------------------------------------- utilidades
-
-    private static boolean esValorSimple(Object v) {
-        return v instanceof String || v instanceof Number || v instanceof Boolean
-                || v instanceof Character || v instanceof LocalDateTime;
-    }
-
-    private static LinkedList<Field> camposDe(Class<?> clase) {
-        // Primero los de la clase padre, luego los de la hija.
-        LinkedList<Class<?>> jerarquia = new LinkedList<>();
-        for (Class<?> c = clase; c != null && c != Object.class; c = c.getSuperclass()) {
-            jerarquia.addFirst(c);
+    private LinkedList<Field> obtenerCampos(Class<?> clase) {
+        LinkedList<Class<?>> clases = new LinkedList<Class<?>>();
+        Class<?> actual = clase;
+        while (actual != null && actual != Object.class) {
+            clases.addFirst(actual);
+            actual = actual.getSuperclass();
         }
-        LinkedList<Field> campos = new LinkedList<>();
-        for (Class<?> c : jerarquia) {
+
+        LinkedList<Field> campos = new LinkedList<Field>();
+        for (Class<?> c : clases) {
             for (Field f : c.getDeclaredFields()) {
-                int m = f.getModifiers();
-                if (Modifier.isStatic(m) || Modifier.isTransient(m) || f.isSynthetic()) {
-                    continue;
+                int modificadores = f.getModifiers();
+                if (!Modifier.isStatic(modificadores) && !Modifier.isTransient(modificadores) && !f.isSynthetic()) {
+                    f.setAccessible(true);
+                    campos.add(f);
                 }
-                f.setAccessible(true);
-                campos.add(f);
             }
         }
         return campos;
     }
 
-    // ------------------------------------------------------------- serializacion
-
-    private static class Serializador {
-        private final IdentityHashMap<Object, Integer> ids = new IdentityHashMap<>();
-        private final ArrayDeque<Object> pendientes = new ArrayDeque<>();
-        private int siguiente = 1;
-
-        JsonObject serializar(Agencia laAgencia) throws IllegalAccessException {
-            int idRaiz = idDe(laAgencia);
-            JsonArray objetos = new JsonArray();
-
-            while (!pendientes.isEmpty()) {
-                Object actual = pendientes.poll();
-                JsonObject entrada = new JsonObject();
-                entrada.addProperty("$id", ids.get(actual));
-                entrada.addProperty("$tipo", actual.getClass().getName());
-
-                JsonObject campos = new JsonObject();
-                for (Field f : camposDe(actual.getClass())) {
-                    campos.add(f.getName(), codificar(f.get(actual)));
-                }
-                entrada.add("campos", campos);
-                objetos.add(entrada);
+    private int obtenerId(Object objeto, HashMap<Integer, Object> registrados, LinkedList<Object> cola) {
+        for (Integer idExistente : registrados.keySet()) {
+            if (registrados.get(idExistente) == objeto) {
+                return idExistente;
             }
+        }
+        int nuevoId = registrados.size() + 1;
+        registrados.put(nuevoId, objeto);
+        cola.add(objeto);
+        return nuevoId;
+    }
 
-            JsonObject documento = new JsonObject();
-            documento.addProperty("formato", FORMATO);
-            documento.addProperty("raiz", idRaiz);
-            documento.add("objetos", objetos);
-            return documento;
+    private JsonObject serializarAgencia(Agencia laAgencia) throws Exception {
+        HashMap<Integer, Object> registrados = new HashMap<Integer, Object>();
+        LinkedList<Object> cola = new LinkedList<Object>();
+        int idRaiz = this.obtenerId(laAgencia, registrados, cola);
+
+        JsonArray listaObjetos = new JsonArray();
+        while (!cola.isEmpty()) {
+            Object actual = cola.removeFirst();
+            int idActual = this.obtenerId(actual, registrados, cola);
+
+            JsonObject item = new JsonObject();
+            item.addProperty("id", idActual);
+            item.addProperty("tipo", actual.getClass().getName());
+
+            JsonObject datosCampos = new JsonObject();
+            for (Field campo : this.obtenerCampos(actual.getClass())) {
+                Object valor = campo.get(actual);
+                datosCampos.add(campo.getName(), this.codificarValor(valor, registrados, cola));
+            }
+            item.add("campos", datosCampos);
+            listaObjetos.add(item);
         }
 
-        private int idDe(Object objeto) {
-            Integer id = ids.get(objeto);
-            if (id == null) {
-                id = siguiente++;
-                ids.put(objeto, id);
-                pendientes.add(objeto);
+        JsonObject documento = new JsonObject();
+        documento.addProperty("formato", this.formato);
+        documento.addProperty("raiz", idRaiz);
+        documento.add("objetos", listaObjetos);
+        return documento;
+    }
+
+    private JsonElement codificarValor(Object valor, HashMap<Integer, Object> registrados, LinkedList<Object> cola) {
+        if (valor == null) {
+            return JsonNull.INSTANCE;
+        }
+        if (valor instanceof LocalDateTime) {
+            LocalDateTime fecha = (LocalDateTime) valor;
+            return new JsonPrimitive(fecha.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        }
+        if (valor instanceof String) {
+            return new JsonPrimitive((String) valor);
+        }
+        if (valor instanceof Number) {
+            return new JsonPrimitive((Number) valor);
+        }
+        if (valor instanceof Boolean) {
+            return new JsonPrimitive((Boolean) valor);
+        }
+        if (valor instanceof Character) {
+            return new JsonPrimitive((Character) valor);
+        }
+        if (valor instanceof Collection) {
+            JsonArray arreglo = new JsonArray();
+            Collection<?> coleccion = (Collection<?>) valor;
+            for (Object elemento : coleccion) {
+                arreglo.add(this.codificarValor(elemento, registrados, cola));
             }
-            return id;
+            return arreglo;
+        }
+        JsonObject referencia = new JsonObject();
+        referencia.addProperty("ref", this.obtenerId(valor, registrados, cola));
+        return referencia;
+    }
+
+    private Object crearInstanciaVacia(Class<?> clase) throws Exception {
+        Constructor<?> constructor = clase.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        return constructor.newInstance();
+    }
+
+    private Agencia deserializarAgencia(JsonObject documento) throws Exception {
+        JsonArray listaObjetos = documento.getAsJsonArray("objetos");
+        HashMap<Integer, Object> instancias = new HashMap<Integer, Object>();
+
+        for (JsonElement elemento : listaObjetos) {
+            JsonObject item = elemento.getAsJsonObject();
+            int id = item.get("id").getAsInt();
+            String nombreClase = item.get("tipo").getAsString();
+            Class<?> clase = Class.forName(nombreClase);
+            instancias.put(id, this.crearInstanciaVacia(clase));
         }
 
-        private JsonElement codificar(Object valor) {
-            if (valor == null) {
-                return JsonNull.INSTANCE;
-            }
-            if (valor instanceof LocalDateTime) {
-                return new JsonPrimitive(((LocalDateTime) valor).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            }
-            if (valor instanceof String) {
-                return new JsonPrimitive((String) valor);
-            }
-            if (valor instanceof Number) {
-                return new JsonPrimitive((Number) valor);
-            }
-            if (valor instanceof Boolean) {
-                return new JsonPrimitive((Boolean) valor);
-            }
-            if (valor instanceof Character) {
-                return new JsonPrimitive((Character) valor);
-            }
-            if (valor instanceof Collection) {
-                JsonArray arreglo = new JsonArray();
-                for (Object elemento : (Collection<?>) valor) {
-                    arreglo.add(codificar(elemento));
+        for (JsonElement elemento : listaObjetos) {
+            JsonObject item = elemento.getAsJsonObject();
+            int id = item.get("id").getAsInt();
+            Object objeto = instancias.get(id);
+            JsonObject datosCampos = item.getAsJsonObject("campos");
+
+            for (Field campo : this.obtenerCampos(objeto.getClass())) {
+                if (datosCampos.has(campo.getName())) {
+                    this.asignarCampo(campo, objeto, datosCampos.get(campo.getName()), instancias);
                 }
-                return arreglo;
             }
-            JsonObject referencia = new JsonObject();
-            referencia.addProperty("$ref", idDe(valor));
-            return referencia;
+        }
+
+        int idRaiz = documento.get("raiz").getAsInt();
+        return (Agencia) instancias.get(idRaiz);
+    }
+
+    private void asignarCampo(Field campo, Object objeto, JsonElement valor, HashMap<Integer, Object> instancias) throws Exception {
+        Class<?> tipo = campo.getType();
+        if (valor == null || valor.isJsonNull()) {
+            if (!tipo.isPrimitive()) {
+                campo.set(objeto, null);
+            }
+            return;
+        }
+
+        if (tipo == int.class || tipo == Integer.class) {
+            campo.set(objeto, valor.getAsInt());
+        } else if (tipo == long.class || tipo == Long.class) {
+            campo.set(objeto, valor.getAsLong());
+        } else if (tipo == double.class || tipo == Double.class) {
+            campo.set(objeto, valor.getAsDouble());
+        } else if (tipo == float.class || tipo == Float.class) {
+            campo.set(objeto, valor.getAsFloat());
+        } else if (tipo == boolean.class || tipo == Boolean.class) {
+            campo.set(objeto, valor.getAsBoolean());
+        } else if (tipo == String.class) {
+            campo.set(objeto, valor.getAsString());
+        } else if (tipo == LocalDateTime.class) {
+            campo.set(objeto, LocalDateTime.parse(valor.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        } else if (Collection.class.isAssignableFrom(tipo)) {
+            LinkedList<Object> lista = new LinkedList<Object>();
+            for (JsonElement elemento : valor.getAsJsonArray()) {
+                lista.add(this.resolverElemento(elemento, instancias));
+            }
+            campo.set(objeto, lista);
+        } else {
+            campo.set(objeto, this.resolverElemento(valor, instancias));
         }
     }
 
-    // ----------------------------------------------------------- deserializacion
-
-    private static class Deserializador {
-        private final Map<Integer, Object> instancias = new HashMap<>();
-
-        Agencia deserializar(JsonObject documento) throws Exception {
-            JsonArray objetos = documento.getAsJsonArray("objetos");
-
-            // Paso 1: crear todas las instancias vacias para poder enlazarlas despues.
-            Unsafe unsafe = obtenerUnsafe();
-            for (JsonElement e : objetos) {
-                JsonObject entrada = e.getAsJsonObject();
-                Class<?> clase = Class.forName(entrada.get("$tipo").getAsString());
-                instancias.put(entrada.get("$id").getAsInt(), unsafe.allocateInstance(clase));
-            }
-
-            // Paso 2: asignar los campos; las referencias se resuelven con el mapa de instancias.
-            for (JsonElement e : objetos) {
-                JsonObject entrada = e.getAsJsonObject();
-                Object objeto = instancias.get(entrada.get("$id").getAsInt());
-                JsonObject campos = entrada.getAsJsonObject("campos");
-                for (Field f : camposDe(objeto.getClass())) {
-                    if (campos.has(f.getName())) {
-                        asignar(f, objeto, campos.get(f.getName()));
-                    }
-                }
-            }
-            return (Agencia) instancias.get(documento.get("raiz").getAsInt());
+    private Object resolverElemento(JsonElement elemento, HashMap<Integer, Object> instancias) {
+        if (elemento == null || elemento.isJsonNull()) {
+            return null;
         }
-
-        private static Unsafe obtenerUnsafe() throws Exception {
-            Field campo = Unsafe.class.getDeclaredField("theUnsafe");
-            campo.setAccessible(true);
-            return (Unsafe) campo.get(null);
-        }
-
-        private void asignar(Field f, Object objeto, JsonElement valor) throws IllegalAccessException {
-            Class<?> tipo = f.getType();
-            if (valor == null || valor.isJsonNull()) {
-                if (!tipo.isPrimitive()) {
-                    f.set(objeto, null);
-                }
-                return;
+        if (elemento.isJsonObject()) {
+            JsonObject obj = elemento.getAsJsonObject();
+            if (obj.has("ref")) {
+                return instancias.get(obj.get("ref").getAsInt());
             }
-            if (tipo == int.class || tipo == Integer.class) {
-                f.set(objeto, valor.getAsInt());
-            } else if (tipo == long.class || tipo == Long.class) {
-                f.set(objeto, valor.getAsLong());
-            } else if (tipo == double.class || tipo == Double.class) {
-                f.set(objeto, valor.getAsDouble());
-            } else if (tipo == float.class || tipo == Float.class) {
-                f.set(objeto, valor.getAsFloat());
-            } else if (tipo == boolean.class || tipo == Boolean.class) {
-                f.set(objeto, valor.getAsBoolean());
-            } else if (tipo == String.class) {
-                f.set(objeto, valor.getAsString());
-            } else if (tipo == LocalDateTime.class) {
-                f.set(objeto, LocalDateTime.parse(valor.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME));
-            } else if (Collection.class.isAssignableFrom(tipo)) {
-                LinkedList<Object> lista = new LinkedList<>();
-                for (JsonElement elemento : valor.getAsJsonArray()) {
-                    lista.add(resolver(elemento));
-                }
-                f.set(objeto, lista);
-            } else {
-                f.set(objeto, resolver(valor));
+            if (obj.has("$ref")) {
+                return instancias.get(obj.get("$ref").getAsInt());
             }
         }
-
-        private Object resolver(JsonElement elemento) {
-            if (elemento == null || elemento.isJsonNull()) {
-                return null;
-            }
-            if (elemento.isJsonObject()) {
-                return instancias.get(elemento.getAsJsonObject().get("$ref").getAsInt());
-            }
-            JsonPrimitive p = elemento.getAsJsonPrimitive();
-            if (p.isBoolean()) return p.getAsBoolean();
-            if (p.isNumber()) return p.getAsNumber();
-            return p.getAsString();
+        JsonPrimitive primitivo = elemento.getAsJsonPrimitive();
+        if (primitivo.isBoolean()) {
+            return primitivo.getAsBoolean();
         }
+        if (primitivo.isNumber()) {
+            return primitivo.getAsNumber();
+        }
+        return primitivo.getAsString();
     }
 
-    // --------------------------------------------------------- formato antiguo
+    private boolean esReferenciaInversa(String nombreCampo) {
+        LinkedList<String> inversas = new LinkedList<String>();
+        inversesAdd(inversas);
+        for (String nombre : inversas) {
+            if (nombre.equals(nombreCampo)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-    private static final java.util.Set<String> REFERENCIAS_INVERSAS = java.util.Set.of(
-            "miHotel", "miMunicipio", "miMunicipioOrigen", "miMunicipioDestino",
-            "miAerolinea", "miVehiculo", "miTrayecto", "miServicioTransporte",
-            "miPlan", "miActividadTuristica", "miGuia", "miViaje", "miCliente",
-            "miItinerarioTransporte", "miHabitacion"
-    );
+    private void inversesAdd(LinkedList<String> lista) {
+        lista.add("miHotel");
+        lista.add("miMunicipio");
+        lista.add("miMunicipioOrigen");
+        lista.add("miMunicipioDestino");
+        lista.add("miAerolinea");
+        lista.add("miVehiculo");
+        lista.add("miTrayecto");
+        lista.add("miServicioTransporte");
+        lista.add("miPlan");
+        lista.add("miActividadTuristica");
+        lista.add("miGuia");
+        lista.add("miViaje");
+        lista.add("miCliente");
+        lista.add("miItinerarioTransporte");
+        lista.add("miHabitacion");
+    }
 
-    private Gson crearGsonAntiguo() {
+    private Gson crearGsonSimple() {
         ExclusionStrategy estrategia = new ExclusionStrategy() {
             @Override
             public boolean shouldSkipField(FieldAttributes f) {
-                return REFERENCIAS_INVERSAS.contains(f.getName());
+                return esReferenciaInversa(f.getName());
             }
 
             @Override
@@ -282,31 +290,43 @@ public class AlmacenamientoJSON implements Almacenamiento {
             }
         };
 
-        JsonDeserializer<LocalDateTime> fecha = (JsonElement json, Type t, JsonDeserializationContext c) ->
-                json == null || json.isJsonNull() ? null
-                        : LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
-
-        JsonDeserializer<Usuario> usuario = (JsonElement json, Type t, JsonDeserializationContext c) -> {
-            JsonObject obj = json.getAsJsonObject();
-            if (obj.has("especialidad") || obj.has("idiomas")) {
-                return c.deserialize(json, Guia.class);
+        JsonDeserializer<LocalDateTime> adaptadorFecha = new JsonDeserializer<LocalDateTime>() {
+            @Override
+            public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) {
+                if (json == null || json.isJsonNull()) {
+                    return null;
+                }
+                return LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
             }
-            return c.deserialize(json, Cliente.class);
         };
 
-        JsonDeserializer<Vehiculo> vehiculo = (JsonElement json, Type t, JsonDeserializationContext c) -> {
-            JsonObject obj = json.getAsJsonObject();
-            if (obj.has("marca")) {
-                return c.deserialize(json, Carro.class);
+        JsonDeserializer<Usuario> adaptadorUsuario = new JsonDeserializer<Usuario>() {
+            @Override
+            public Usuario deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) {
+                JsonObject obj = json.getAsJsonObject();
+                if (obj.has("especialidad") || obj.has("idiomas")) {
+                    return context.deserialize(json, Guia.class);
+                }
+                return context.deserialize(json, Cliente.class);
             }
-            return c.deserialize(json, Aeronave.class);
+        };
+
+        JsonDeserializer<Vehiculo> adaptadorVehiculo = new JsonDeserializer<Vehiculo>() {
+            @Override
+            public Vehiculo deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) {
+                JsonObject obj = json.getAsJsonObject();
+                if (obj.has("marca")) {
+                    return context.deserialize(json, Carro.class);
+                }
+                return context.deserialize(json, Aeronave.class);
+            }
         };
 
         return new GsonBuilder()
                 .addSerializationExclusionStrategy(estrategia)
-                .registerTypeAdapter(LocalDateTime.class, fecha)
-                .registerTypeAdapter(Usuario.class, usuario)
-                .registerTypeAdapter(Vehiculo.class, vehiculo)
+                .registerTypeAdapter(LocalDateTime.class, adaptadorFecha)
+                .registerTypeAdapter(Usuario.class, adaptadorUsuario)
+                .registerTypeAdapter(Vehiculo.class, adaptadorVehiculo)
                 .create();
     }
 }

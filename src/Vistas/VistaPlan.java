@@ -383,7 +383,8 @@ public class VistaPlan {
 
                 if (opcion == 1) {
                     for (Usuario actual : this.laAgencia.getMisUsuarios()) {
-                        if (actual instanceof Guia guia) {
+                        if (actual instanceof Guia) {
+                            Guia guia = (Guia) actual;
                             for (AsignacionTour asig : guia.getMisAsignaciones()) {
                                 System.out.println(guia.getNombre() + " -> " + this.describirAsignacion(asig));
                             }
@@ -433,7 +434,6 @@ public class VistaPlan {
         return nombreAct + " - " + asig.getFecha() + " - " + asig.getHorario();
     }
 
-    // Muestra las asignaciones del guia numeradas y devuelve la que elija el usuario.
     private AsignacionTour elegirAsignacion(Scanner lector) {
         System.out.println("Ingrese el id del guia: ");
         Usuario usuario = this.laAgencia.buscarUsuario(lector.nextInt());
@@ -462,7 +462,9 @@ public class VistaPlan {
 
     private void actualizarAsignacion(Scanner lector) {
         AsignacionTour asig = this.elegirAsignacion(lector);
-        if (asig == null) return;
+        if (asig == null) {
+            return;
+        }
 
         System.out.println("Ingrese la nueva fecha (yyyy-MM-ddTHH:mm): ");
         LocalDateTime fecha = LocalDateTime.parse(lector.next());
@@ -493,11 +495,18 @@ public class VistaPlan {
 
     private void eliminarAsignacion(Scanner lector) {
         AsignacionTour asig = this.elegirAsignacion(lector);
-        if (asig == null) return;
+        if (asig == null) {
+            return;
+        }
         this.laAgencia.eliminarAsignacion(asig);
         System.out.println("Asignacion eliminada");
     }
 
-    public Agencia getLaAgencia() { return laAgencia; }
-    public void setLaAgencia(Agencia laAgencia) { this.laAgencia = laAgencia; }
+    public Agencia getLaAgencia() {
+        return laAgencia;
+    }
+
+    public void setLaAgencia(Agencia laAgencia) {
+        this.laAgencia = laAgencia;
+    }
 }

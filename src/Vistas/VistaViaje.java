@@ -319,10 +319,6 @@ public class VistaViaje {
         }
     }
 
-    // ==================================================================
-    // Auxiliares
-    // ==================================================================
-
     private Viaje pedirViaje(Scanner lector) {
         System.out.println("Ingrese el id del viaje: ");
         Viaje viaje = this.laAgencia.buscarViaje(lector.nextInt());
@@ -333,7 +329,10 @@ public class VistaViaje {
     }
 
     private String nombreMunicipio(Municipio m) {
-        return m == null ? "?" : m.getNombre();
+        if (m == null) {
+            return "?";
+        }
+        return m.getNombre();
     }
 
     private ItinerarioTransporte buscarTramoEnViaje(Viaje viaje, int idTramo) {
@@ -346,7 +345,7 @@ public class VistaViaje {
     }
 
     private LinkedList<ReservaHabitacion> reservasDelViaje(Viaje viaje) {
-        LinkedList<ReservaHabitacion> todas = new LinkedList<>();
+        LinkedList<ReservaHabitacion> todas = new LinkedList<ReservaHabitacion>();
         for (ItinerarioTransporte it : viaje.getMisItinerariosTransporte()) {
             todas.addAll(it.getMisReservas());
         }
@@ -364,7 +363,7 @@ public class VistaViaje {
             ServicioTransporte st = it.getMiServicioTransporte();
             servicio = "servicio " + st.getId();
             if (st.getMiVehiculo() != null) {
-                servicio += " (" + st.getMiVehiculo().getTipoTransporte()
+                servicio = servicio + " (" + st.getMiVehiculo().getTipoTransporte()
                         + ", " + st.getMiVehiculo().getEmpresaProveedora() + ")";
             }
         }
@@ -377,18 +376,16 @@ public class VistaViaje {
         if (r.getMiHabitacion() != null) {
             hab = "Hab. " + r.getMiHabitacion().getNumero();
             if (r.getMiHabitacion().getMiHotel() != null) {
-                hab += " de " + r.getMiHabitacion().getMiHotel().getNombre();
+                hab = hab + " de " + r.getMiHabitacion().getMiHotel().getNombre();
             }
         }
-        String tramo = r.getMiItinerarioTransporte() != null
-                ? String.valueOf(r.getMiItinerarioTransporte().getId()) : "?";
+        String tramo = "?";
+        if (r.getMiItinerarioTransporte() != null) {
+            tramo = String.valueOf(r.getMiItinerarioTransporte().getId());
+        }
         return "Tramo " + tramo + " | " + hab + " | Costo: " + r.getCosto()
                 + " | Entrada: " + r.getFechaEntrada() + " | Salida: " + r.getFechaSalida();
     }
-
-    // ==================================================================
-    // Participantes
-    // ==================================================================
 
     public void menuParticipantes() {
         boolean bandera = true;
@@ -427,8 +424,10 @@ public class VistaViaje {
     }
 
     private String describirParticipante(Participante p) {
-        String cliente = p.getMiCliente() != null
-                ? p.getMiCliente().getNombre() + " (id " + p.getMiCliente().getId() + ")" : "Sin cliente";
+        String cliente = "Sin cliente";
+        if (p.getMiCliente() != null) {
+            cliente = p.getMiCliente().getNombre() + " (id " + p.getMiCliente().getId() + ")";
+        }
         return "Participante [" + p.getId() + "] " + cliente + " - Rol: " + p.getRol();
     }
 
@@ -445,7 +444,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             if (viaje.getMisParticipantes().isEmpty()) {
                 System.out.println("El viaje no tiene participantes");
             }
@@ -461,7 +462,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             System.out.println("Ingrese el id del participante: ");
             Participante p = this.buscarParticipanteEnViaje(viaje, lector.nextInt());
             if (p == null) {
@@ -478,7 +481,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             System.out.println("Ingrese el id del participante a actualizar: ");
             Participante p = this.buscarParticipanteEnViaje(viaje, lector.nextInt());
             if (p == null) {
@@ -513,7 +518,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             System.out.println("Ingrese el id del participante a eliminar: ");
             Participante p = this.buscarParticipanteEnViaje(viaje, lector.nextInt());
             if (p == null) {
@@ -526,10 +533,6 @@ public class VistaViaje {
             System.out.println("Valor invalido");
         }
     }
-
-    // ==================================================================
-    // Tramos (ItinerarioTransporte)
-    // ==================================================================
 
     public void menuTramos() {
         boolean bandera = true;
@@ -571,7 +574,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             if (viaje.getMisItinerariosTransporte().isEmpty()) {
                 System.out.println("El viaje no tiene tramos");
             }
@@ -587,7 +592,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             System.out.println("Ingrese el id del tramo: ");
             ItinerarioTransporte it = this.buscarTramoEnViaje(viaje, lector.nextInt());
             if (it == null) {
@@ -604,7 +611,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             System.out.println("Ingrese el id del tramo a actualizar: ");
             ItinerarioTransporte it = this.buscarTramoEnViaje(viaje, lector.nextInt());
             if (it == null) {
@@ -654,7 +663,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             System.out.println("Ingrese el id del tramo a eliminar (se eliminan tambien sus reservas): ");
             ItinerarioTransporte it = this.buscarTramoEnViaje(viaje, lector.nextInt());
             if (it == null) {
@@ -667,10 +678,6 @@ public class VistaViaje {
             System.out.println("Valor invalido");
         }
     }
-
-    // ==================================================================
-    // Reservas de habitacion
-    // ==================================================================
 
     public void menuReservas() {
         boolean bandera = true;
@@ -712,7 +719,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             LinkedList<ReservaHabitacion> todas = this.reservasDelViaje(viaje);
             if (todas.isEmpty()) {
                 System.out.println("El viaje no tiene reservas");
@@ -751,7 +760,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             ReservaHabitacion r = this.pedirReserva(lector, viaje);
             if (r != null) {
                 System.out.println(this.describirReserva(r));
@@ -765,9 +776,13 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             ReservaHabitacion r = this.pedirReserva(lector, viaje);
-            if (r == null) return;
+            if (r == null) {
+                return;
+            }
 
             System.out.println("Ingrese el nuevo costo: ");
             double costo = lector.nextDouble();
@@ -817,7 +832,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             ReservaHabitacion r = this.pedirReserva(lector, viaje);
             if (r != null) {
                 this.laAgencia.eliminarReserva(r);
@@ -827,10 +844,6 @@ public class VistaViaje {
             System.out.println("Valor invalido");
         }
     }
-
-    // ==================================================================
-    // Planes contratados
-    // ==================================================================
 
     public void menuPlanesContratados() {
         boolean bandera = true;
@@ -869,8 +882,10 @@ public class VistaViaje {
     }
 
     private String describirPlanContratado(PlanContratado pc) {
-        String plan = pc.getMiPlan() != null
-                ? pc.getMiPlan().getNombre() + " (id " + pc.getMiPlan().getId() + ")" : "sin plan";
+        String plan = "sin plan";
+        if (pc.getMiPlan() != null) {
+            plan = pc.getMiPlan().getNombre() + " (id " + pc.getMiPlan().getId() + ")";
+        }
         return "Plan: " + plan + " | Costo: " + pc.getCosto() + " | Contratado: " + pc.getFechaContratacion();
     }
 
@@ -878,7 +893,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             if (viaje.getMisPlanesContratados().isEmpty()) {
                 System.out.println("El viaje no tiene planes contratados");
             }
@@ -915,7 +932,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             PlanContratado pc = this.pedirPlanContratado(lector, viaje);
             if (pc != null) {
                 System.out.println(this.describirPlanContratado(pc));
@@ -929,9 +948,13 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             PlanContratado pc = this.pedirPlanContratado(lector, viaje);
-            if (pc == null) return;
+            if (pc == null) {
+                return;
+            }
 
             System.out.println("Ingrese el nuevo costo: ");
             double costo = lector.nextDouble();
@@ -967,7 +990,9 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         try {
             Viaje viaje = this.pedirViaje(lector);
-            if (viaje == null) return;
+            if (viaje == null) {
+                return;
+            }
             PlanContratado pc = this.pedirPlanContratado(lector, viaje);
             if (pc != null) {
                 this.laAgencia.eliminarPlanContratado(pc);
