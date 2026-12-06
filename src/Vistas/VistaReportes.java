@@ -18,7 +18,8 @@ public class VistaReportes {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Reportes de la Agencia ---");
+                System.out.println();
+                System.out.println("--- Reportes de la Agencia ---");
                 System.out.println("1. Promedio de actividades por plan en viajes con trayecto aereo y terrestre");
                 System.out.println("2. Minimo costo de un trayecto aereo para una aerolinea especifica");
                 System.out.println("3. Cantidad de viajes con actividad X y carro del hotel con menos habitaciones");

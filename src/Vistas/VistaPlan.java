@@ -18,7 +18,8 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Planes y Actividades Turisticas ---");
+                System.out.println();
+                System.out.println("--- Planes y Actividades Turisticas ---");
                 System.out.println("1. Gestionar Actividades Turisticas");
                 System.out.println("2. Gestionar Planes");
                 System.out.println("3. Gestionar Actividades de un Plan");
@@ -52,7 +53,8 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Actividades Turisticas ---");
+                System.out.println();
+                System.out.println("--- Actividades Turisticas ---");
                 System.out.println("1. Listar actividades");
                 System.out.println("2. Buscar actividad");
                 System.out.println("3. Crear actividad");
@@ -180,7 +182,8 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Planes ---");
+                System.out.println();
+                System.out.println("--- Planes ---");
                 System.out.println("1. Listar planes");
                 System.out.println("2. Buscar plan");
                 System.out.println("3. Crear plan");
@@ -256,7 +259,8 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Actividades del plan " + elPlan.getNombre() + " ---");
+                System.out.println();
+                System.out.println("--- Actividades del plan " + elPlan.getNombre() + " ---");
                 System.out.println("1. Listar actividades del plan");
                 System.out.println("2. Agregar actividad al plan");
                 System.out.println("3. Actualizar actividad del plan");
@@ -373,7 +377,8 @@ public class VistaPlan {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Asignacion de Guias ---");
+                System.out.println();
+                System.out.println("--- Asignacion de Guias ---");
                 System.out.println("1. Listar asignaciones");
                 System.out.println("2. Asignar guia a actividad");
                 System.out.println("3. Actualizar asignacion");

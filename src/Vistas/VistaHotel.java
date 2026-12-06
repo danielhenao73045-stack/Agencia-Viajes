@@ -156,7 +156,8 @@ public class VistaHotel {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Habitaciones de " + elHotel.getNombre() + " ---");
+                System.out.println();
+                System.out.println("--- Habitaciones de " + elHotel.getNombre() + " ---");
                 System.out.println("1. Listar habitaciones");
                 System.out.println("2. Buscar habitacion");
                 System.out.println("3. Crear habitacion");
@@ -236,7 +237,8 @@ public class VistaHotel {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Carros de " + elHotel.getNombre() + " ---");
+                System.out.println();
+                System.out.println("--- Carros de " + elHotel.getNombre() + " ---");
                 System.out.println("1. Listar carros");
                 System.out.println("2. Buscar carro");
                 System.out.println("3. Crear carro");

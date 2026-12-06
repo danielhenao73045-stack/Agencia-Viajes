@@ -17,7 +17,8 @@ public class VistaTransporte {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Destinos, trayectos y transporte ---");
+                System.out.println();
+                System.out.println("--- Destinos, trayectos y transporte ---");
                 System.out.println("1. Gestionar Municipios");
                 System.out.println("2. Gestionar Aerolineas");
                 System.out.println("3. Gestionar Aeronaves");
@@ -54,7 +55,8 @@ public class VistaTransporte {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Municipios ---");
+                System.out.println();
+                System.out.println("--- Municipios ---");
                 System.out.println("1. Listar municipios");
                 System.out.println("2. Buscar municipio");
                 System.out.println("3. Crear municipio");
@@ -120,7 +122,8 @@ public class VistaTransporte {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Aerolineas ---");
+                System.out.println();
+                System.out.println("--- Aerolineas ---");
                 System.out.println("1. Listar aerolineas");
                 System.out.println("2. Buscar aerolinea");
                 System.out.println("3. Crear aerolinea");
@@ -182,7 +185,8 @@ public class VistaTransporte {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Aeronaves ---");
+                System.out.println();
+                System.out.println("--- Aeronaves ---");
                 System.out.println("1. Listar aeronaves");
                 System.out.println("2. Buscar aeronave");
                 System.out.println("3. Crear aeronave y asociar a aerolinea");
@@ -277,7 +281,8 @@ public class VistaTransporte {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Trayectos ---");
+                System.out.println();
+                System.out.println("--- Trayectos ---");
                 System.out.println("1. Listar trayectos");
                 System.out.println("2. Buscar trayecto");
                 System.out.println("3. Crear trayecto y asociar municipios");
@@ -359,7 +364,8 @@ public class VistaTransporte {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Servicios de Transporte ---");
+                System.out.println();
+                System.out.println("--- Servicios de Transporte ---");
                 System.out.println("1. Listar servicios");
                 System.out.println("2. Buscar servicio");
                 System.out.println("3. Crear servicio y asociar trayecto y vehiculo");
