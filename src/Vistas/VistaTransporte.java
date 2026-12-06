@@ -288,8 +288,14 @@ public class VistaTransporte {
 
                 if (opcion == 1) {
                     for (Trayecto actual : this.laAgencia.getMisTrayectos()) {
-                        String origen = actual.getMiMunicipioOrigen() != null ? actual.getMiMunicipioOrigen().getNombre() : "N/A";
-                        String destino = actual.getMiMunicipioDestino() != null ? actual.getMiMunicipioDestino().getNombre() : "N/A";
+                        String origen = "N/A";
+                        if (actual.getMiMunicipioOrigen() != null) {
+                            origen = actual.getMiMunicipioOrigen().getNombre();
+                        }
+                        String destino = "N/A";
+                        if (actual.getMiMunicipioDestino() != null) {
+                            destino = actual.getMiMunicipioDestino().getNombre();
+                        }
                         System.out.println(actual.getId() + " - " + origen + " -> " + destino + " (" + actual.getDistanciaKm() + " km)");
                     }
                 } else if (opcion == 2) {
@@ -364,7 +370,10 @@ public class VistaTransporte {
 
                 if (opcion == 1) {
                     for (ServicioTransporte actual : this.laAgencia.getMisServiciosTransporte()) {
-                        String tipo = actual.getMiVehiculo() != null ? actual.getMiVehiculo().getTipoTransporte() : "N/A";
+                        String tipo = "N/A";
+                        if (actual.getMiVehiculo() != null) {
+                            tipo = actual.getMiVehiculo().getTipoTransporte();
+                        }
                         System.out.println(actual.getId() + " - " + tipo + " - " + actual.getFechaInicio() + " - $" + actual.getCosto());
                     }
                 } else if (opcion == 2) {

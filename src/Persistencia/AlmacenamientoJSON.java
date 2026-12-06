@@ -19,10 +19,6 @@ public class AlmacenamientoJSON implements Almacenamiento {
     private static final String ARCHIVO = "agencia.json";
     private static final String TEMPORAL = "agencia.json.tmp";
 
-    // Campos que NO se guardan para evitar ciclos infinitos al serializar.
-    // Se agregaron miMunicipioOrigen, miMunicipioDestino y miServicioTransporte,
-    // que cerraban ciclos (Municipio -> Trayecto -> Municipio y
-    // ServicioTransporte -> ItinerarioTransporte -> ServicioTransporte).
     private static final Set<String> REFERENCIAS_INVERSAS = Set.of(
             "miHotel", "miMunicipio", "miMunicipioOrigen", "miMunicipioDestino",
             "miAerolinea", "miVehiculo", "miTrayecto", "miServicioTransporte",
@@ -45,11 +41,27 @@ public class AlmacenamientoJSON implements Almacenamiento {
             }
         };
 
-        JsonSerializer<LocalDateTime> serializer = (LocalDateTime src, Type typeOfSrc, JsonSerializationContext context) ->
-                src == null ? JsonNull.INSTANCE : new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+        JsonSerializer<LocalDateTime> serializer = new JsonSerializer<LocalDateTime>() {
+            @Override
+            public JsonElement serialize(LocalDateTime src, Type typeOfSrc, JsonSerializationContext context) {
+                if (src == null) {
+                    return JsonNull.INSTANCE;
+                } else {
+                    return new JsonPrimitive(src.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME));
+                }
+            }
+        };
 
-        JsonDeserializer<LocalDateTime> deserializer = (JsonElement json, Type typeOfT, JsonDeserializationContext context) ->
-                json == null || json.isJsonNull() ? null : LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        JsonDeserializer<LocalDateTime> deserializer = new JsonDeserializer<LocalDateTime>() {
+            @Override
+            public LocalDateTime deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) {
+                if (json == null || json.isJsonNull()) {
+                    return null;
+                } else {
+                    return LocalDateTime.parse(json.getAsString(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+                }
+            }
+        };
 
         JsonDeserializer<Usuario> usuarioDeserializer = (JsonElement json, Type typeOfT, JsonDeserializationContext context) -> {
             if (json == null || json.isJsonNull()) {
@@ -83,9 +95,6 @@ public class AlmacenamientoJSON implements Almacenamiento {
                 .create();
     }
 
-    // Se escribe primero en un archivo temporal y solo si todo salio bien se
-    // reemplaza agencia.json. Asi, si falla el guardado, el archivo anterior
-    // no queda truncado ni corrupto.
     @Override
     public void guardar(Agencia laAgencia) throws Exception {
         Path temporal = Paths.get(TEMPORAL);

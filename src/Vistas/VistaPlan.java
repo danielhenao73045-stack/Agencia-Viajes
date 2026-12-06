@@ -46,7 +46,6 @@ public class VistaPlan {
         }
     }
 
-
     public void menuActividades() {
         boolean bandera = true;
         Scanner lector = new Scanner(System.in);
@@ -86,7 +85,10 @@ public class VistaPlan {
 
     public void listarActividades() {
         for (ActividadTuristica actual : this.laAgencia.getMisActividades()) {
-            String nombreMuni = actual.getMiMunicipio() != null ? actual.getMiMunicipio().getNombre() : "Sin municipio";
+            String nombreMuni = "Sin municipio";
+            if (actual.getMiMunicipio() != null) {
+                nombreMuni = actual.getMiMunicipio().getNombre();
+            }
             System.out.println(actual.getId() + " - " + actual.getNombre() + " - " + actual.getDescripcion() + " (" + nombreMuni + ")");
         }
     }
@@ -100,7 +102,10 @@ public class VistaPlan {
             if (encontrada == null) {
                 System.out.println("Actividad no encontrada");
             } else {
-                String nombreMuni = encontrada.getMiMunicipio() != null ? encontrada.getMiMunicipio().getNombre() : "Sin municipio";
+                String nombreMuni = "Sin municipio";
+                if (encontrada.getMiMunicipio() != null) {
+                    nombreMuni = encontrada.getMiMunicipio().getNombre();
+                }
                 System.out.println(encontrada.getId() + " - " + encontrada.getNombre() + " - " + encontrada.getDescripcion() + " (" + nombreMuni + ")");
             }
         } catch (Exception e) {
@@ -171,7 +176,6 @@ public class VistaPlan {
             System.out.println("Valor invalido");
         }
     }
-
 
     public void menuPlanes() {
         boolean bandera = true;
@@ -264,7 +268,10 @@ public class VistaPlan {
 
                 if (opcion == 1) {
                     for (PlanActividad actual : elPlan.getMisPlanActividades()) {
-                        String nombreAct = actual.getMiActividadTuristica() != null ? actual.getMiActividadTuristica().getNombre() : "N/A";
+                        String nombreAct = "N/A";
+                        if (actual.getMiActividadTuristica() != null) {
+                            nombreAct = actual.getMiActividadTuristica().getNombre();
+                        }
                         System.out.println(actual.getOrden() + " - " + nombreAct + " - " + actual.getFecha() + " - " + actual.getHoraProgramada());
                     }
                 } else if (opcion == 2) {
@@ -315,7 +322,6 @@ public class VistaPlan {
         }
     }
 
-
     public void menuAsignacionTour() {
         boolean bandera = true;
         Scanner lector = new Scanner(System.in);
@@ -333,7 +339,10 @@ public class VistaPlan {
                     for (Usuario actual : this.laAgencia.getMisUsuarios()) {
                         if (actual instanceof Guia guia) {
                             for (AsignacionTour asig : guia.getMisAsignaciones()) {
-                                String nombreAct = asig.getMiActividadTuristica() != null ? asig.getMiActividadTuristica().getNombre() : "N/A";
+                                String nombreAct = "N/A";
+                                if (asig.getMiActividadTuristica() != null) {
+                                    nombreAct = asig.getMiActividadTuristica().getNombre();
+                                }
                                 System.out.println(guia.getNombre() + " -> " + nombreAct + " - " + asig.getFecha() + " - " + asig.getHorario());
                             }
                         }

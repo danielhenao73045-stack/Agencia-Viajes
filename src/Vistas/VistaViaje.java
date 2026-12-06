@@ -85,7 +85,10 @@ public class VistaViaje {
                         + " | Inicio: " + encontrado.getFechaInicio()
                         + " | Fin: " + encontrado.getFechaFin());
                 for (Participante part : encontrado.getMisParticipantes()) {
-                    String nombreCli = part.getMiCliente() != null ? part.getMiCliente().getNombre() : "Sin cliente";
+                    String nombreCli = "Sin cliente";
+                    if (part.getMiCliente() != null) {
+                        nombreCli = part.getMiCliente().getNombre();
+                    }
                     System.out.println("   Participante [" + part.getId() + "] " + nombreCli + " (" + part.getRol() + ")");
                 }
                 for (ItinerarioTransporte it : encontrado.getMisItinerariosTransporte()) {
