@@ -4,6 +4,7 @@ import Modelos.*;
 
 import java.util.LinkedList;
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class VistaReportes {
     Agencia laAgencia;
@@ -73,6 +74,7 @@ public class VistaReportes {
                 } else if (opcion == 11) {
                     System.out.println("Promedio habitaciones por hotel: " + this.reporte11());
                 } else if (opcion == 12) {
+                    System.out.println("Cliente con mas viajes: " + this.ClienteMasViajes().getNombre());
                     System.out.println("Carros diferentes: " + this.reporte12());
                 } else if (opcion == 0) {
                     bandera = false;
@@ -292,9 +294,7 @@ public class VistaReportes {
                     for (PlanContratado pc : v.getMisPlanesContratados()) {
                         if (pc.getMiPlan() != null) {
                             for (PlanActividad pa : pc.getMiPlan().getMisPlanActividades()) {
-                                if (pa.getMiActividadTuristica() != null
-                                        && pa.getMiActividadTuristica().getMiMunicipio() != null
-                                        && pa.getMiActividadTuristica().getMiMunicipio().getId() == idMunicipio) {
+                                if (pa.getMiActividadTuristica() != null && pa.getMiActividadTuristica().getMiMunicipio() != null && pa.getMiActividadTuristica().getMiMunicipio().getId() == idMunicipio) {
                                     hizoActividadMunicipio = true;
                                 }
                             }
@@ -313,9 +313,9 @@ public class VistaReportes {
         Viaje encontrado = this.laAgencia.buscarViaje(idViaje);
         if (encontrado == null) return 0;
         double suma = 0;
-        for (ItinerarioTransporte it : encontrado.getMisItinerariosTransporte()) {
-            if (it.getMiServicioTransporte() != null && it.getMiServicioTransporte().getCosto() != null) {
-                suma += it.getMiServicioTransporte().getCosto();
+        for (ItinerarioTransporte actual : encontrado.getMisItinerariosTransporte()) {
+            if (actual.getMiServicioTransporte() != null && actual.getMiServicioTransporte().getCosto() != null) {
+                suma += actual.getMiServicioTransporte().getCosto();
             }
         }
         return suma;
@@ -325,18 +325,17 @@ public class VistaReportes {
         LinkedList<Plan> respuesta = new LinkedList<>();
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             boolean clienteMasDeUnViaje = false;
-            for (Participante part : actual.getMisParticipantes()) {
-                if (part.getMiCliente() != null && this.viajesDeCliente(part.getMiCliente()).size() > 1) {
+            for (Participante ParticipanteActual : actual.getMisParticipantes()) {
+                if (ParticipanteActual.getMiCliente() != null && this.viajesDeCliente(ParticipanteActual.getMiCliente()).size() > 1) {
                     clienteMasDeUnViaje = true;
                 }
             }
-            if (clienteMasDeUnViaje) {
-                for (PlanContratado pc : actual.getMisPlanesContratados()) {
-                    Plan plan = pc.getMiPlan();
+            if (clienteMasDeUnViaje==true) {
+                for (PlanContratado PlanActual : actual.getMisPlanesContratados()) {
+                    Plan plan = PlanActual.getMiPlan();
                     if (plan != null) {
-                        for (PlanActividad pa : plan.getMisPlanActividades()) {
-                            if (pa.getMiActividadTuristica() != null
-                                    && pa.getMiActividadTuristica().getNombre().equalsIgnoreCase(nombreActividad)) {
+                        for (PlanActividad PAactual : plan.getMisPlanActividades()) {
+                            if (PAactual.getMiActividadTuristica() != null && PAactual.getMiActividadTuristica().getNombre().equalsIgnoreCase(nombreActividad)) {
                                 if (!respuesta.contains(plan)) {
                                     respuesta.add(plan);
                                 }
@@ -352,13 +351,14 @@ public class VistaReportes {
     public double reporte11() {
         LinkedList<Hotel> hoteles = new LinkedList<>();
         int totalReservas = 0;
+        double respuesta = 0;
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             if (this.tieneAereoYTerrestre(actual)) {
-                for (ItinerarioTransporte it : actual.getMisItinerariosTransporte()) {
-                    for (ReservaHabitacion res : it.getMisReservas()) {
-                        if (res.getMiHabitacion() != null && res.getMiHabitacion().getMiHotel() != null) {
+                for (ItinerarioTransporte actual1 : actual.getMisItinerariosTransporte()) {
+                    for (ReservaHabitacion ReservaActual : actual1.getMisReservas()) {
+                        if (ReservaActual.getMiHabitacion() != null && ReservaActual.getMiHabitacion().getMiHotel() != null) {
                             totalReservas++;
-                            Hotel h = res.getMiHabitacion().getMiHotel();
+                            Hotel h = ReservaActual.getMiHabitacion().getMiHotel();
                             if (!hoteles.contains(h)) {
                                 hoteles.add(h);
                             }
@@ -367,29 +367,32 @@ public class VistaReportes {
                 }
             }
         }
-        if (hoteles.isEmpty()) return 0;
-        return (double) totalReservas / hoteles.size();
+        respuesta = totalReservas / hoteles.size();
+        if (hoteles.size() == 0) return 0;
+        return respuesta;
     }
 
+   public Cliente ClienteMasViajes() {
+       Cliente clienteMasViajes = null;
+       int maxViajes = Integer.MIN_VALUE;
+       for (Usuario actual : this.laAgencia.getMisUsuarios()) {
+           if (actual instanceof Cliente) {
+               int cantidad = this.viajesDeCliente((Cliente) actual).size();
+               if (cantidad > maxViajes) {
+                   maxViajes = cantidad;
+                   clienteMasViajes = (Cliente) actual;
+               }
+           }
+       }
+       if (clienteMasViajes == null) return null;
+       return clienteMasViajes;
+   }
     public int reporte12() {
-        Cliente clienteMasViajes = null;
-        int maxViajes = 0;
-        for (Usuario actual : this.laAgencia.getMisUsuarios()) {
-            if (actual instanceof Cliente) {
-                int cantidad = this.viajesDeCliente((Cliente) actual).size();
-                if (cantidad > maxViajes) {
-                    maxViajes = cantidad;
-                    clienteMasViajes = (Cliente) actual;
-                }
-            }
-        }
-        if (clienteMasViajes == null) return 0;
-
         LinkedList<Carro> carrosDiferentes = new LinkedList<>();
-        for (Viaje v : this.viajesDeCliente(clienteMasViajes)) {
-            for (ItinerarioTransporte it : v.getMisItinerariosTransporte()) {
-                if (it.getMiServicioTransporte() != null && it.getMiServicioTransporte().getMiVehiculo() instanceof Carro) {
-                    Carro carro = (Carro) it.getMiServicioTransporte().getMiVehiculo();
+        for (Viaje ViajeActual : this.viajesDeCliente(this.ClienteMasViajes())) {
+            for (ItinerarioTransporte Actual1 : ViajeActual.getMisItinerariosTransporte()) {
+                if (Actual1.getMiServicioTransporte() != null && Actual1.getMiServicioTransporte().getMiVehiculo() instanceof Carro) {
+                    Carro carro = (Carro) Actual1.getMiServicioTransporte().getMiVehiculo();
                     if (!carrosDiferentes.contains(carro)) {
                         carrosDiferentes.add(carro);
                     }
@@ -397,6 +400,7 @@ public class VistaReportes {
             }
         }
         return carrosDiferentes.size();
+
     }
 
     public Agencia getLaAgencia() {
