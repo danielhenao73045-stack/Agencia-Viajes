@@ -1,528 +1,485 @@
-*/
 # Documentación técnica — Agencia de Viajes
+
+> Estado documentado a partir de la rama `master` del repositorio `danielhenao73045-stack/Agencia-Viajes`.
 
 ## 1. Propósito y alcance
 
-Aplicación de consola escrita en Java para administrar una agencia de viajes: usuarios, hoteles, destinos, transporte, actividades, planes, viajes, participantes y reservas.
+**Agencia de Viajes** es una aplicación de consola desarrollada en Java que administra una agencia turística y sus operaciones principales:
 
-Los datos se mantienen en memoria y se guardan al salir en:
+- usuarios: clientes y guías;
+- destinos: municipios y actividades turísticas;
+- infraestructura: hoteles, habitaciones y vehículos;
+- transporte: aerolíneas, aeronaves, carros, trayectos y servicios;
+- comercialización: planes turísticos y planes contratados;
+- viajes: participantes, itinerarios, reservas y reportes.
 
-- `agencia.dat`: persistencia binaria mediante serialización Java.
-- `agencia.json`: persistencia alternativa mediante Gson.
+El proyecto no utiliza una arquitectura web ni una base de datos externa. Toda la aplicación se ejecuta desde `src/Main.java`, conserva los objetos en memoria durante la sesión y los persiste al finalizar en archivos locales.
 
-No existe un README ni Maven/Gradle en la raíz. El proyecto es un módulo de IntelliJ configurado en `AgenciaViajes.iml` y utiliza `Libs/gson-2.3.1.jar`.
+## 2. Estado actual del proyecto
 
-## 2. Organización del proyecto
+| Aspecto | Estado actual |
+|---|---|
+| Lenguaje principal | Java |
+| Interfaz | Consola con menús interactivos `Scanner` |
+| Configuración | Módulo IntelliJ IDEA (`AgenciaViajes.iml`) |
+| Dependencias | Gson 2.3.1 incluida localmente |
+| Persistencia | Binaria (`agencia.dat`) y JSON (`agencia.json`) |
+| Rama principal | `master` |
+| Descripción del repositorio | Sin descripción configurada |
+| Licencia | Sin licencia declarada |
+| README | No existe en la raíz |
+| Maven/Gradle | No existe configuración de construcción |
+| Pruebas automatizadas | No hay estructura de tests configurada |
+| Visibilidad | Privado |
+
+El repositorio contiene datos de ejemplo en `agencia.json`. El archivo `agencia.dat` no forma parte de la versión actual alojada en GitHub y se genera al ejecutar la aplicación.
+
+## 3. Tecnologías y ejecución
+
+### Tecnologías utilizadas
+
+- Java estándar.
+- `java.util.LinkedList` como estructura principal de colecciones.
+- `java.time.LocalDateTime` para fechas y horarios.
+- Java Serialization para persistencia binaria.
+- Gson 2.3.1 para persistencia JSON.
+- IntelliJ IDEA como entorno previsto.
+
+### Dependencia Gson
+
+La clase `AlmacenamientoJSON` utiliza las clases de `com.google.gson`. El módulo IntelliJ declara el archivo:
 
 ```text
-src/
-  Main.java
-  Interfaces/
-    Agendable.java
-    Facturable.java
-  Modelos/
-  Persistencia/
-  Vistas/
-Libs/
-  gson-2.3.1.jar
-AgenciaViajes.iml
+Libs/gson-2.3.1.jar
+```
+
+como biblioteca de proyecto. No existe un gestor de dependencias como Maven o Gradle.
+
+### Ejecución desde IntelliJ
+
+1. Abrir la carpeta del repositorio como proyecto.
+2. Conservar `src` como carpeta de fuentes.
+3. Añadir `Libs/gson-2.3.1.jar` al classpath si IntelliJ no lo reconoce automáticamente.
+4. Ejecutar `src/Main.java`.
+
+El proyecto debe ejecutarse desde el directorio que contiene `agencia.dat` y `agencia.json`, porque los archivos se buscan con rutas relativas.
+
+### Ejecución alternativa por consola
+
+Si el JAR está instalado localmente, el proyecto puede compilarse desde la raíz con una estructura equivalente a:
+
+```bash
+javac -cp "Libs/gson-2.3.1.jar" -d out $(find src -name "*.java")
+java -cp "out:Libs/gson-2.3.1.jar" Main
+```
+
+La sintaxis puede variar según el sistema operativo y el método utilizado para enumerar los archivos Java.
+
+## 4. Organización del repositorio
+
+```text
+Agencia-Viajes/
+├── src/
+│   ├── Main.java
+│   ├── Interfaces/
+│   │   ├── Agendable.java
+│   │   └── Facturable.java
+│   ├── Modelos/
+│   │   ├── Agencia.java
+│   │   ├── Usuario.java
+│   │   ├── Cliente.java
+│   │   ├── Guia.java
+│   │   └── ...
+│   ├── Persistencia/
+│   │   ├── Almacenamiento.java
+│   │   ├── AlmacenamientoBinario.java
+│   │   └── AlmacenamientoJSON.java
+│   └── Vistas/
+│       ├── VistaAgencia.java
+│       ├── VistaUsuario.java
+│       ├── VistaHotel.java
+│       ├── VistaTransporte.java
+│       ├── VistaPlan.java
+│       ├── VistaViaje.java
+│       └── VistaReportes.java
+├── Libs/
+│   └── gson-2.3.1.jar
+├── .idea/
+├── .gitignore
+├── AgenciaViajes.iml
+├── agencia.json
+└── Documentacion.md
+```
+
+## 5. Arranque y flujo de ejecución
+
+`Main` sigue este proceso:
+
+1. crea los almacenamientos binario y JSON;
+2. si existe `agencia.dat`, intenta cargar la agencia desde ese archivo;
+3. si falla la carga binaria, intenta `agencia.json`;
+4. si no existe una carga válida, solicita al usuario el identificador y nombre de una nueva agencia;
+5. crea `VistaAgencia` y muestra el menú principal;
+6. al terminar el menú intenta guardar los cambios primero en binario y después en JSON.
+
+```text
 agencia.dat
+    ↓ si no existe o no puede cargarse
 agencia.json
+    ↓ si no existe o no puede cargarse
+crear una Agencia nueva
 ```
 
-### Flujo general
-
-1. `Main` intenta cargar primero `agencia.dat`.
-2. Si falla, intenta cargar `agencia.json`.
-3. Si no existe una agencia válida, solicita el identificador y nombre.
-4. Crea `VistaAgencia` y abre el menú principal.
-5. Las vistas modifican la misma instancia de `Agencia`.
-6. Al salir se intenta guardar en ambos formatos.
-
-## 3. Punto de entrada
-
-### `Main.java`
-
-Define el método `main`.
-
-Funciones principales:
-
-- Crea instancias de `AlmacenamientoBinario` y `AlmacenamientoJSON`.
-- Intenta recuperar el objeto raíz `Agencia`.
-- Permite crear una agencia nueva si no existen datos.
-- Abre `VistaAgencia.menu()`.
-- Guarda nuevamente los datos al finalizar.
-
-La carga sigue esta prioridad:
+Al iniciar se muestra:
 
 ```text
-agencia.dat -> agencia.json -> crear agencia nueva
+Bienvenido a <nombre de la agencia>
 ```
 
-El usuario recibe un mensaje si falla la carga del archivo binario y se intentará continuar con JSON.
+Todos los módulos reciben la misma instancia de `Agencia`, de modo que las vistas modifican un único objeto agregado.
 
-## 4. Modelo de dominio
+## 6. Arquitectura general
 
-### `Agencia`
+La aplicación está organizada en tres capas lógicas:
 
-Es el objeto agregado principal. Contiene:
+- `Modelos`: entidades, relaciones y operaciones de dominio;
+- `Vistas`: entrada por consola y menús;
+- `Persistencia`: serialización binaria y transformación a JSON.
 
-- `LinkedList<Usuario> misUsuarios`
-- `LinkedList<Hotel> misHoteles`
-- `LinkedList<Plan> misPlanes`
-- `LinkedList<Aerolinea> misAerolineas`
-- `LinkedList<Municipio> misMunicipios`
-- `LinkedList<Trayecto> misTrayectos`
-- `LinkedList<ServicioTransporte> misServiciosTransporte`
-- `LinkedList<ActividadTuristica> misActividades`
-- `LinkedList<Viaje> misViajes`
+Las clases de `Modelos` contienen tanto datos como operaciones de asociación y eliminación. Las vistas conocen directamente a los modelos y actualizan sus colecciones mediante métodos públicos.
 
-Para cada colección implementa métodos similares:
+## 7. Clase raíz: `Agencia`
 
-- `agregar...`
-- `buscar...`
-- eliminación específica, cuando corresponde
+`Agencia` implementa `Serializable` y representa el objeto agregado principal. También contiene `serialVersionUID = -7999101915163033341L`.
 
-Las búsquedas recorren una lista y comparan el identificador.
+Administra las siguientes colecciones:
 
-### `Agencia.reconstruirReferencias()`
+| Colección | Contenido |
+|---|---|
+| `misUsuarios` | clientes y guías |
+| `misHoteles` | hoteles registrados |
+| `misPlanes` | planes turísticos |
+| `misAerolineas` | aerolíneas |
+| `misMunicipios` | municipios |
+| `misTrayectos` | rutas entre municipios |
+| `misServiciosTransporte` | servicios disponibles |
+| `misActividades` | actividades turísticas |
+| `misViajes` | viajes contratados |
 
-Después de cargar datos binarios o JSON se vuelve a enlazar el grafo de objetos.
+Para cada colección dispone normalmente de:
 
-Inicializa colecciones nulas y restablece relaciones como:
+- un método para agregar;
+- un método para buscar por identificador;
+- métodos de actualización o eliminación, cuando corresponde.
 
-- Hotel → Municipio
-- Habitaciones y carros → Hotel
-- Aeronaves → Aerolínea
-- Trayectos → Municipios
-- Servicios → Trayecto y vehículo
-- Planes, actividades y contrataciones
-- Usuarios, clientes, guías y viajes
-- Participantes, tramos y reservas
+La clase también elimina referencias cruzadas. Por ejemplo, al borrar un viaje limpia participantes, itinerarios y planes contratados asociados.
 
-Esto permite que las referencias circulares guardadas recuperen los objetos reales de las listas principales.
+### Reconstrucción de relaciones
 
-## 5. Usuarios
+`reconstruirReferencias()` restaura las relaciones entre objetos después de cargar datos desde disco. Inicializa listas que hayan llegado como `null` y vuelve a vincular entidades como:
 
-### `Usuario`
+- hoteles con municipios;
+- habitaciones y carros con hoteles;
+- aeronaves con aerolíneas;
+- trayectos con municipios;
+- servicios con trayecto y vehículo;
+- planes con actividades;
+- usuarios con participantes y asignaciones;
+- viajes con participantes, tramos y planes contratados;
+- reservas con habitación e itinerario.
 
-Clase abstracta serializable con:
+Este proceso evita que el grafo quede desconectado después de deserializar datos.
 
-- `id`
-- `nombre`
-- `telefono`
-- `correo`
+## 8. Usuarios y participantes
 
-```java
-public abstract class Usuario implements Serializable{}
+### Jerarquía de usuarios
+
+```text
+Usuario
+├── Cliente
+└── Guia
 ```
+
+`Usuario` es abstracta y almacena:
+
+- `id`;
+- `nombre`;
+- `telefono`;
+- `correo`.
 
 ### `Cliente`
 
-Hereda de `Usuario` y contiene:
-
-```java
-LinkedList<Participante> misParticipantes;
-```
-
-Representa a una persona que participa en uno o varios viajes.
+Representa a una persona que puede participar en uno o varios viajes. Contiene una lista de `Participante`.
 
 ### `Guia`
 
-Hereda de `Usuario` y contiene:
+Representa a un profesional turístico. Contiene:
 
-- `especialidad`
-- `idiomas`
-- `LinkedList<AsignacionTour> misAsignaciones`
-
-Representa a un guía asignado a actividades turísticas.
+- especialidad;
+- idiomas;
+- asignaciones de recorrido.
 
 ### `Participante`
 
-Relaciona un cliente con un viaje.
+Une un cliente con un viaje. Contiene:
 
-Atributos:
+- identificador;
+- rol, como `Titular` o `Acompañante`;
+- referencia al cliente;
+- referencia al viaje.
 
-- `id`
-- `rol`
-- `Cliente miCliente`
-- `Viaje miViaje`
+Al crear un viaje se crea inicialmente un participante titular. Después pueden agregarse participantes adicionales.
 
-El viaje se crea inicialmente con un participante identificado como `"Titular"`.
-
-## 6. Municipios y hoteles
+## 9. Municipios y hoteles
 
 ### `Municipio`
 
 Contiene:
 
-- `id`
-- `nombre`
-- `departamento`
-- hoteles
-- actividades turísticas
-- municipios relacionados
-- trayectos
+- identificador;
+- nombre;
+- departamento;
+- hoteles;
+- actividades turísticas;
+- municipios relacionados;
+- trayectos.
 
 ### `Hotel`
 
 Contiene:
 
-- `id`
-- `nombre`
-- `direccion`
-- `estrellas`
-- municipio
-- habitaciones
-- carros
-
-Métodos importantes:
-
-- `agregarHabitacion`
-- `buscarHabitacion`
-- `eliminarHabitacion`
-- `agregarCarro`
-- `buscarCarro`
-- `eliminarCarro`
+- identificador;
+- nombre;
+- dirección;
+- estrellas;
+- municipio;
+- habitaciones;
+- carros disponibles.
 
 ### `Habitacion`
 
 Contiene:
 
-- `id`
-- `numero`
-- `capacidad`
-- `tipo`
-- `precioNoche`
-- hotel
-- reservas
+- identificador;
+- número;
+- capacidad;
+- tipo;
+- precio por noche;
+- hotel;
+- reservas.
 
 ### `ReservaHabitacion`
 
-Asocia una habitación con un tramo de transporte.
+Asocia una habitación con un tramo de viaje. Guarda:
 
-Contiene:
+- costo;
+- fecha de entrada;
+- fecha de salida;
+- habitación;
+- itinerario de transporte.
 
-- costo
-- fecha de entrada
-- fecha de salida
-- tramo asociado
-- habitación asociada
+Implementa `Agendable` y `Facturable`.
 
-Implementa:
+## 10. Transporte
 
-- `Agendable`
-- `Facturable`
+### Jerarquía de vehículos
 
-Actualmente `getFechaInicio()` y `getFechaFin()` retornan `null`. Deberían devolver las fechas de entrada y salida para que la detección de solapamientos funcione correctamente.
-
-## 7. Transporte
-
-### `Vehiculo`
-
-Clase abstracta con:
-
-- `id`
-- `placa`
-- `capacidad`
-- servicios asociados
-
-Declara:
-
-```java
-public abstract String getTipoTransporte();
-public abstract String getEmpresaProveedora();
+```text
+Vehiculo
+├── Aeronave
+└── Carro
 ```
 
-### `Aeronave`
+`Vehiculo` contiene:
 
-Hereda de `Vehiculo`.
+- identificador;
+- placa;
+- capacidad;
+- servicios de transporte.
 
-Atributos:
+También declara:
 
-- `modelo`
-- aerolínea asociada
+- `getTipoTransporte()`;
+- `getEmpresaProveedora()`.
 
-Implementaciones:
-
-- `getTipoTransporte()` → `"Aereo"`
-- `getEmpresaProveedora()` → nombre de la aerolínea
-
-### `Carro`
-
-Hereda de `Vehiculo`.
-
-Atributos:
-
-- `marca`
-- `modelo`
-- hotel asociado
-
-Implementaciones:
-
-- `getTipoTransporte()` → `"Terrestre"`
-- `getEmpresaProveedora()` → nombre del hotel
+- `Aeronave` devuelve `Aereo` y el nombre de su aerolínea.
+- `Carro` devuelve `Terrestre` y el nombre de su hotel.
 
 ### `Aerolinea`
 
 Contiene:
 
-- `id`
-- `nombre`
-- lista de aeronaves
+- identificador;
+- nombre;
+- aeronaves.
 
-Métodos:
-
-- `agregarAeronave`
-- `buscarAeronave`
-- `eliminarAeronave`
+Permite agregar, buscar y eliminar aeronaves manteniendo la referencia de cada aeronave hacia su aerolínea.
 
 ### `Trayecto`
 
-Representa una ruta entre dos municipios.
+Representa una ruta entre municipios. Contiene:
 
-Contiene:
-
-- `id`
-- `distanciaKm`
-- municipio origen
-- municipio destino
-- servicios de transporte
-- itinerarios
+- identificador;
+- distancia;
+- municipio origen;
+- municipio destino;
+- servicios de transporte;
+- itinerarios que lo utilizan.
 
 ### `ServicioTransporte`
 
-Representa la prestación de transporte.
+Representa una prestación real de transporte. Contiene:
 
-Contiene:
-
-- `id`
-- fecha inicio
-- fecha fin
-- costo
-- vehículo
-- trayecto
-- itinerarios relacionados
+- identificador;
+- fecha de inicio;
+- fecha de fin;
+- costo;
+- vehículo;
+- trayecto;
+- itinerarios asociados.
 
 Implementa `Agendable` y `Facturable`.
 
-Su costo no se calcula mediante `calcularCosto()`; se obtiene actualmente con `getCosto()`.
-
 ### `ItinerarioTransporte`
 
-Representa el tramo concreto de un viaje.
+Es el tramo concreto dentro de un viaje. Contiene:
 
-Contiene:
+- identificador;
+- orden;
+- viaje;
+- trayecto;
+- servicio de transporte;
+- reservas de habitaciones.
 
-- `id`
-- `orden`
-- viaje
-- trayecto
-- servicio de transporte
-- reservas de habitaciones
-
-## 8. Actividades y planes
+## 11. Actividades y planes
 
 ### `ActividadTuristica`
 
 Contiene:
 
-- `id`
-- `nombre`
-- `descripcion`
-- municipio
-- asociaciones con planes
-- asignaciones de guías
+- identificador;
+- nombre;
+- descripción;
+- municipio;
+- asociaciones con planes;
+- asignaciones de guías.
 
 ### `Plan`
 
 Contiene:
 
-- `id`
-- `nombre`
-- `personalizado`
-- actividades incluidas
-- planes contratados
+- identificador;
+- nombre;
+- indicador de personalización;
+- actividades incluidas;
+- contrataciones realizadas.
 
 ### `PlanActividad`
 
-Es una asociación entre un plan y una actividad.
+Relaciona un plan con una actividad y contiene:
 
-Contiene:
-
-- `orden`
-- `fecha`
-- `horaProgramada`
-- plan
-- actividad turística
+- orden;
+- fecha;
+- hora programada;
+- plan;
+- actividad turística.
 
 ### `PlanContratado`
 
-Asocia un plan con un viaje.
+Relaciona un plan con un viaje. Contiene:
 
-Contiene:
-
-- costo
-- fecha de contratación
-- viaje
-- plan
-
-Implementa `Facturable`, pero actualmente `calcularCosto()` retorna cero.
+- costo;
+- fecha de contratación;
+- viaje;
+- plan.
 
 ### `AsignacionTour`
 
-Relaciona una actividad con un guía.
+Relaciona un guía con una actividad. Contiene:
 
-Contiene:
+- fecha;
+- horario;
+- guía;
+- actividad.
 
-- fecha
-- horario
-- guía
-- actividad
+## 12. Viajes
 
-## 9. Viajes
+`Viaje` representa una contratación realizada por uno o varios participantes. Contiene:
 
-### `Viaje`
+- identificador;
+- fecha de inicio;
+- fecha de fin;
+- itinerarios de transporte;
+- participantes;
+- planes contratados.
 
-Representa un viaje contratado.
+Implementa `Agendable` y `Facturable`.
 
-Contiene:
+La creación sigue este flujo:
 
-- `id`
-- fecha inicio
-- fecha fin
-- itinerarios de transporte
-- participantes
-- planes contratados
+1. se solicita el identificador de un cliente existente;
+2. se solicitan las fechas inicial y final;
+3. se crea el viaje;
+4. se crea un participante con rol `Titular`;
+5. se enlazan el viaje, el participante y el cliente;
+6. posteriormente pueden agregarse tramos, reservas y planes.
 
-Implementa:
-
-- `Agendable`
-- `Facturable`
-
-Actualmente delega la detección de cruces a `Agendable` y `calcularCosto()` retorna cero.
-
-Para crear un viaje:
-
-1. Se solicita el ID de un cliente existente.
-2. Se solicitan las fechas.
-3. Se crea el objeto `Viaje`.
-4. Se crea un participante con rol `"Titular"`.
-5. Se enlaza el participante con el viaje y el cliente.
-
-## 10. Interfaces y polimorfismo
+## 13. Interfaces
 
 ### `Agendable`
 
+Define:
+
 ```java
-public interface Agendable {
-    LocalDateTime getFechaInicio();
-    LocalDateTime getFechaFin();
-
-    default boolean seCruzaCon(Agendable otro) {
-        if (otro == null || getFechaInicio() == null || getFechaFin() == null
-                || otro.getFechaInicio() == null || otro.getFechaFin() == null) {
-            return false;
-        }
-
-        return getFechaInicio().isBefore(otro.getFechaFin())
-                && otro.getFechaInicio().isBefore(getFechaFin());
-    }
-}
+LocalDateTime getFechaInicio();
+LocalDateTime getFechaFin();
+boolean seCruzaCon(Agendable otro);
 ```
 
-Detecta intervalos que se solapan.
+`seCruzaCon()` utiliza la condición estándar de intersección:
 
-Dos intervalos que se toquen exactamente en el extremo no se consideran superpuestos.
+```java
+inicioA.isBefore(finB) && inicioB.isBefore(finA)
+```
 
-Implementado por:
+La implementación devuelve `false` si alguno de los intervalos es `null`.
 
-- `Viaje`
-- `ServicioTransporte`
-- `ReservaHabitacion`
+Está implementada por:
+
+- `Viaje`;
+- `ServicioTransporte`;
+- `ReservaHabitacion`.
 
 ### `Facturable`
 
-```java
-public interface Facturable {
-    double calcularCosto();
-}
-```
-
-Implementado por:
-
-- `Viaje`
-- `ServicioTransporte`
-- `ReservaHabitacion`
-- `PlanContratado`
-
-En el código actual todos retornan cero. Los reportes calculan directamente a partir de atributos `getCosto()`.
-
-## 11. Polimorfismo
-
-### Usuario
-
-Una variable puede ser:
+Define:
 
 ```java
-Usuario usuario = new Cliente();
-Usuario usuario = new Guia();
+double calcularCosto();
 ```
 
-La colección es `LinkedList<Usuario>`, pero almacena diferentes subtipos.
+Está implementada por:
 
-El código usa `instanceof` para distinguirlos:
+- `Viaje`;
+- `ServicioTransporte`;
+- `ReservaHabitacion`;
+- `PlanContratado`.
 
-```java
-// if (usuario instanceof Cliente) {}
-// if (usuario instanceof Guia) {}
-```
+## 14. Vistas de consola
 
-Esto permite ejecutar comportamiento específico sin duplicar toda la colección.
-
-### Vehículo
-
-Una referencia tipo `Vehiculo` puede contener:
-
-- `Aeronave`
-- `Carro`
-
-Cuando se llama:
-
-```java
-// vehiculo.getTipoTransporte();
-```
-
-Java ejecuta la implementación correspondiente a la clase real.
-
-Ejemplos:
-
-- `Aeronave` → `"Aereo"`
-- `Carro` → `"Terrestre"`
-
-Lo mismo ocurre con `getEmpresaProveedora()`:
-
-- Aeronave: nombre de la aerolínea.
-- Carro: nombre del hotel.
-
-Los reportes usan el tipo real para identificar qué transporte se utilizó.
-
-## 12. Vistas
-
-Las vistas utilizan `Scanner` y menús mediante números.
-
-Todas reciben la misma instancia de `Agencia`.
+Todas las vistas reciben la instancia de `Agencia` y usan `Scanner` para leer números y cadenas.
 
 ### `VistaAgencia`
 
-Menú principal:
+Contiene el menú principal:
 
-1. Destinos, trayectos y transporte.
-2. Hoteles.
-3. Usuarios.
-4. Planes y actividades.
-5. Viajes.
-6. Reportes.
+1. destinos, trayectos y transporte;
+2. hoteles;
+3. usuarios;
+4. planes y actividades;
+5. viajes;
+6. reportes;
+7. salir.
 
 ### `VistaUsuario`
 
@@ -530,20 +487,14 @@ Permite:
 
 - listar usuarios;
 - buscar por ID;
-- crear clientes o guías;
-- actualizar nombres;
-- eliminar usuarios.
+- crear clientes;
+- crear guías;
+- actualizar datos;
+- eliminar usuarios y sus referencias.
 
 ### `VistaHotel`
 
-Permite administrar hoteles.
-
-Además incluye submenús para:
-
-- habitaciones;
-- carros.
-
-Al crear habitaciones o carros establece las referencias hacia el hotel.
+Permite administrar hoteles, habitaciones y carros. Las habitaciones y carros creados quedan vinculados a su hotel.
 
 ### `VistaTransporte`
 
@@ -561,7 +512,7 @@ Permite administrar:
 
 - actividades turísticas;
 - planes;
-- actividades dentro de los planes;
+- actividades dentro de planes;
 - asignaciones de guías.
 
 ### `VistaViaje`
@@ -570,325 +521,77 @@ Permite administrar:
 
 - viajes;
 - participantes;
-- tramos;
-- reservas;
+- tramos o itinerarios;
+- reservas de habitaciones;
 - planes contratados.
 
 ### `VistaReportes`
 
-Contiene doce consultas calculadas sobre las colecciones del objeto `Agencia`.
+Implementa doce consultas estadísticas sobre los datos almacenados en `Agencia`.
 
-## 13. Codificación de los reportes
+## 15. Reportes disponibles
 
-Los reportes están implementados en `VistaReportes`.
+| Método | Resultado |
+|---|---|
+| `reporte1()` | Promedio de actividades por plan en viajes con transporte aéreo y terrestre |
+| `reporte2(idAerolinea)` | Costo mínimo de transporte aéreo de una aerolínea |
+| `reporte3(nombreActividad)` | Cantidad de viajes con una actividad y carro del hotel con menos habitaciones |
+| `reporte4(idCliente)` | Suma de costos aéreos de los viajes de un cliente |
+| `reporte5()` | Hoteles usados en viajes que contienen planes con al menos tres actividades |
+| `reporte6()` | Promedio de trayectos en viajes de clientes con más de un viaje |
+| `reporte7()` | Máximo de actividades en planes contratados por viajes terrestres |
+| `reporte8(idAerolinea, idMunicipio)` | Clientes que cumplen las condiciones aérea y municipal |
+| `reporte9(idViaje)` | Costo total de transporte de un viaje |
+| `reporte10(nombreActividad)` | Planes con una actividad contratados por clientes frecuentes |
+| `reporte11()` | Reservas totales divididas entre hoteles distintos en viajes mixtos |
+| `reporte12()` | Cantidad de carros distintos usados por el cliente con más viajes |
 
-### Función auxiliar `tieneAereoYTerrestre`
+Los reportes utilizan recorridos directos sobre las listas y referencias de los objetos. No se usa una base de datos ni consultas SQL.
 
-Recorre los itinerarios de un viaje.
+## 16. Persistencia binaria
 
-Registra:
+`AlmacenamientoBinario` implementa `Almacenamiento` con `ObjectOutputStream` y `ObjectInputStream`.
 
-- `aereo = true` si encuentra una `Aeronave`.
-- `terrestre = true` si encuentra un `Carro`.
+Archivo utilizado:
 
-Devuelve verdadero solamente si encuentra ambos tipos.
-
-### Función auxiliar `viajesDeCliente`
-
-Recorre todos los viajes.
-
-Agrega un viaje si encuentra un participante cuyo cliente tenga el mismo ID.
-
-Evita duplicar viajes mediante `!respuesta.contains(actual)`.
-
-## Reporte 1 — Promedio de actividades por plan
-
-Método:
-
-```java
-public double reporte1(){}
+```text
+agencia.dat
 ```
 
-Procedimiento:
-
-1. Examina todos los viajes.
-2. Exige que el viaje tenga transporte aéreo y terrestre.
-3. Recorre sus planes contratados.
-4. Obtiene la cantidad de actividades del plan.
-5. Suma las cantidades.
-6. Cuenta los planes válidos.
-7. Divide actividades entre planes.
-
-Resultado:
-
-```java
-//sumaActividades / totalPlanes
-```
-
-Si no hay planes, devuelve `0`.
-
-## Reporte 2 — Mínimo costo aéreo por aerolínea
-
-Método:
-
-```java
-public double reporte2(int idAerolinea);
-```
-
-Procedimiento:
-
-1. Recorre todos los servicios de transporte.
-2. Exige que el vehículo sea `Aeronave`.
-3. Obtiene su aerolínea.
-4. Compara el ID de la aerolínea.
-5. Conserva el costo menor.
-6. Devuelve `0` si no encuentra coincidencias.
-
-## Reporte 3 — Viajes con actividad y carro de un hotel
-
-Método:
-
-```java
-public int reporte3(String nombreActividad){}
-```
-
-Procedimiento:
-
-1. Busca el hotel con menos habitaciones.
-2. Recorre todos los viajes.
-3. Comprueba si tienen la actividad solicitada en algún plan contratado.
-4. Comprueba si usan un carro perteneciente al hotel encontrado.
-5. Cuenta el viaje si cumple ambas condiciones.
-
-La comparación del nombre no distingue mayúsculas y minúsculas.
-
-## Reporte 4 — Suma de costos aéreos de un cliente
-
-Método:
-
-```java
-public double reporte4(int idCliente);
-```
-
-Procedimiento:
-
-1. Busca el usuario.
-2. Verifica que sea `Cliente`.
-3. Obtiene sus viajes.
-4. Recorre sus itinerarios.
-5. Suma costos cuyo vehículo sea `Aeronave`.
-6. Ignora costos nulos.
-
-Aunque la descripción menciona “vuelos”, el filtro es exclusivamente `Aeronave`.
-
-## Reporte 5 — Hoteles reservados en viajes con planes grandes
-
-Método:
-
-```java
-public LinkedList<Hotel> reporte5(){}
-```
-
-Procedimiento:
-
-1. Recorre los viajes.
-2. Comprueba si tienen al menos un plan contratado con tres o más actividades.
-3. Recorre los tramos del viaje.
-4. Recorre las reservas.
-5. Obtiene el hotel de cada habitación.
-6. Agrega el hotel una sola vez.
-
-## Reporte 6 — Promedio de trayectos por viaje
-
-Método:
-
-```java
-public double reporte6(){}
-```
-
-Procedimiento:
-
-1. Recorre clientes.
-2. Obtiene sus viajes.
-3. Solo procesa clientes con más de un viaje.
-4. Suma el tamaño de `misItinerariosTransporte`.
-5. Cuenta los viajes válidos.
-6. Divide trayectos entre viajes.
-
-## Reporte 7 — Máximo de actividades en viajes terrestres
-
-Método:
-
-```java
-public int reporte7(){}
-```
-
-Procedimiento:
-
-1. Recorre los viajes.
-2. Busca al menos una instancia de `Carro`.
-3. Recorre los planes contratados.
-4. Obtiene la cantidad de actividades de cada plan.
-5. Conserva el máximo.
-
-## Reporte 8 — Conteo de clientes por aerolínea y municipio
-
-Método:
-
-```java
-public int reporte8(int idAerolinea, int idMunicipio){}
-```
-
-Procedimiento:
-
-1. Recorre todos los clientes.
-2. Obtiene sus viajes.
-3. Comprueba si usaron alguna aeronave de la aerolínea solicitada.
-4. Comprueba si realizaron una actividad ubicada en el municipio solicitado.
-5. Cuenta una vez al cliente si cumple ambas condiciones.
-
-Las dos condiciones pueden cumplirse en viajes diferentes.
-
-## Reporte 9 — Costo total de transporte de un viaje
-
-Método:
-
-```java
-public double reporte9(int idViaje){}
-```
-
-Procedimiento:
-
-1. Busca el viaje por ID.
-2. Recorre todos sus itinerarios.
-3. Suma los costos de sus servicios.
-4. Ignora valores nulos.
-5. Devuelve `0` si el viaje no existe.
-
-No diferencia entre transporte aéreo y terrestre.
-
-## Reporte 10 — Planes con actividad contratados por clientes frecuentes
-
-Método:
-
-```java
-public LinkedList<Plan> reporte10(String nombreActividad){}
-```
-
-Procedimiento:
-
-1. Recorre los viajes.
-2. Determina si alguno de sus participantes pertenece a un cliente con más de un viaje.
-3. Recorre los planes contratados del viaje.
-4. Busca la actividad solicitada dentro del plan.
-5. Agrega el plan sin repetirlo.
-
-## Reporte 11 — Promedio de habitaciones por hotel
-
-Método:
-
-```java
-public double reporte11(){}
-```
-
-Procedimiento:
-
-1. Recorre viajes con transporte aéreo y terrestre.
-2. Cuenta las reservas válidas.
-3. Recoge los hoteles asociados sin repetirlos.
-4. Divide reservas totales entre hoteles distintos.
-
-El resultado representa reservas totales por hotel distinto, no reservas medias calculadas hotel por hotel.
-
-## Reporte 12 — Carros usados por el cliente con más viajes
-
-Método:
-
-```java
-public int reporte12(){}
-```
-
-Procedimiento:
-
-1. Recuerda al cliente con mayor cantidad de viajes.
-2. Si hay empate, conserva el primer cliente encontrado.
-3. Recorre todos sus viajes.
-4. Recoge objetos `Carro` distintos.
-5. Devuelve la cantidad.
-
-## 14. Asociación de objetos
-
-Las clases usan referencias bidireccionales.
-
-Ejemplos:
-
-- `Viaje` → `Participante` y `Participante` → `Viaje`.
-- `Hotel` → `Habitacion` y `Habitacion` → `Hotel`.
-- `Plan` → `PlanActividad` y `PlanActividad` → `Plan`.
-- `Viaje` → `ItinerarioTransporte` y el itinerario → `Viaje`.
-
-Las vistas actualizan ambos extremos cuando crean asociaciones.
-
-Al eliminar objetos, `Agencia` posee métodos para limpiar referencias cruzadas:
-
-- `eliminarParticipante`
-- `eliminarReserva`
-- `eliminarTramo`
-- `eliminarPlanContratado`
-- `eliminarPlanActividad`
-- `eliminarAsignacion`
-- `eliminarViaje`
-- `eliminarPlan`
-- `eliminarActividad`
-- `eliminarUsuario`
-
-Esto intenta evitar que queden objetos huérfanos o referencias hacia entidades eliminadas.
-
-## 15. Persistencia binaria
-
-### `Almacenamiento`
-
-```java
-public interface Almacenamiento {
-    void guardar(Agencia laAgencia) throws Exception;
-    Agencia cargar() throws Exception;
-}
-```
-
-### `AlmacenamientoBinario`
-
-Usa:
-
-- `ObjectOutputStream`
-- `ObjectInputStream`
-- `Serializable`
-
-Guardar:
-
-1. Escribe en `agencia.dat.tmp`.
-2. Elimina el temporal si ocurre un error.
-3. Reemplaza `agencia.dat`.
-
-Cargar:
-
-1. Deserializa `agencia.dat`.
-2. Convierte el contenido a `Agencia`.
-3. Ejecuta `reconstruirReferencias()`.
-
-`Agencia` contiene `serialVersionUID` para mejorar compatibilidad entre versiones:
-
-```java
-private static final long serialVersionUID =
-    -7999101915163033341L;
-```
-
-## 16. Persistencia JSON
-
-### Implementación general
-
-`AlmacenamientoJSON` utiliza Gson y escribe en UTF-8.
-
-El proceso de guardado escribe primero:
+Proceso de guardado:
+
+1. escribe en `agencia.dat.tmp`;
+2. elimina el temporal si ocurre un error;
+3. reemplaza `agencia.dat`.
+
+Proceso de carga:
+
+1. abre `agencia.dat`;
+2. deserializa el objeto raíz;
+3. verifica que sea una instancia de `Agencia`;
+4. ejecuta `reconstruirReferencias()`.
+
+## 17. Persistencia JSON
+
+`AlmacenamientoJSON` utiliza Gson y trabaja con `agencia.json`.
+
+El archivo actual contiene datos de ejemplo de:
+
+- usuarios;
+- hoteles;
+- habitaciones;
+- vehículos;
+- aerolíneas;
+- municipios;
+- trayectos;
+- servicios;
+- actividades;
+- planes;
+- viajes;
+- participantes;
+- reservas.
+
+El guardado escribe primero:
 
 ```text
 agencia.json.tmp
@@ -900,157 +603,157 @@ Después reemplaza:
 agencia.json
 ```
 
-### Formato propio
+La implementación incluye dos modos:
 
-El JSON puede incluir:
+### Formato propio con referencias
 
-- `formato`
-- `raiz`
-- `objetos`
+Puede contener:
 
-Cada objeto tiene:
+```json
+{
+  "formato": "lista-objetos-v1",
+  "raiz": 1,
+  "objetos": []
+}
+```
 
-- `id`
-- `tipo`
-- `campos`
+Cada elemento identifica:
 
-Las referencias se representan como:
+- `id`;
+- `tipo`;
+- `campos`.
+
+Las relaciones se representan mediante referencias como:
 
 ```json
 {"ref": 12}
 ```
 
-Así se evita duplicar objetos con relaciones circulares.
+El cargador instancia objetos mediante reflexión, asigna campos y reconstruye el grafo.
 
-El cargador crea instancias, asigna campos por reflexión y luego reconstruye el grafo mediante `Agencia.reconstruirReferencias()`.
+### Formato JSON simple
 
-También contiene adaptadores para compatibilidad con JSON simple:
+`agencia.json` actual puede ser cargado mediante Gson simple. Se usan adaptadores especiales para:
 
-- `LocalDateTime`
-- `Usuario`
-- `Vehiculo`
+- `LocalDateTime`;
+- `Usuario`;
+- `Vehiculo`.
 
-El adaptador de usuarios distingue `Cliente` y `Guia`.
+El adaptador de usuario distingue guías y clientes según sus campos. El adaptador de vehículo distingue carros y aeronaves.
 
-El adaptador de vehículos distingue `Carro` y `Aeronave`.
+## 18. Datos de ejemplo incluidos
 
-## 17. Limitaciones detectadas
+El JSON actual contiene una agencia identificada como `Agencia JD`, además de entidades de prueba como:
 
-### Cálculos pendientes
+- clientes y guías;
+- municipios como Bogotá, Manizales, Pereira y otros;
+- hoteles como Dmorgan, Termales y Casa Cafetera;
+- aerolíneas Avianca y Latam;
+- vehículos terrestres y aeronaves;
+- planes y actividades turísticas;
+- viajes con participantes, tramos y reservas.
 
-`calcularCosto()` está implementado, pero todas las clases concretas retornan cero.
+Estos datos sirven como estado inicial o persistencia demostrativa. La aplicación puede modificarlos desde los menús y volver a guardar el estado.
 
-Para completar el dominio deberían calcular:
+## 19. Limitaciones conocidas
 
-- costo de viaje;
-- costo de transporte;
-- costo de reserva;
-- costo de plan contratado.
+### Cálculos incompletos
 
-### `ReservaHabitacion`
+Las implementaciones actuales de `calcularCosto()` en las clases facturables pueden retornar cero. Los reportes que calculan valores monetarios suelen sumar directamente atributos `getCosto()` o servicios asociados.
 
-Las implementaciones de `getFechaInicio()` y `getFechaFin()` no utilizan las fechas reales:
+Las clases implicadas son:
 
-```java
-//return null;
-```
+- `Viaje`;
+- `ServicioTransporte`;
+- `ReservaHabitacion`;
+- `PlanContratado`.
 
-Esto impide que `seCruzaCon()` funcione correctamente.
+### Fechas de reservas
 
-### JSON propio
+`ReservaHabitacion.getFechaInicio()` y `ReservaHabitacion.getFechaFin()` deben devolver las fechas reales de entrada y salida para que la interfaz `Agendable` detecte correctamente los solapamientos.
 
-El deserializador requiere construir objetos mediante un constructor vacío:
+### Persistencia JSON por reflexión
 
-```java
-//clase.getDeclaredConstructor(){}
-```
+El formato propio crea objetos buscando constructores vacíos. Si una clase no declara un constructor accesible sin parámetros, la carga puede lanzar `NoSuchMethodException`.
 
-Sin embargo, muchas clases solo poseen constructores con parámetros.
-
-Por ello podría producir:
-
-```text
-NoSuchMethodException
-```
-
-al cargar el formato con `objetos` y `raiz`.
-
-Conviene agregar constructores vacíos controlados o implementar una fábrica de objetos sin depender de construcción reflexiva.
+También conviene validar cómo se asignan tipos diferentes a colecciones y referencias circulares.
 
 ### Validaciones
 
-No siempre se valida:
+Actualmente se pueden mejorar las validaciones de:
 
-- ID duplicado;
-- fechas de inicio posteriores a fin;
-- costos negativos;
+- IDs duplicados;
+- fechas iniciales posteriores a fechas finales;
+- precios y costos negativos;
 - disponibilidad de habitaciones;
 - disponibilidad de vehículos;
 - eliminación de entidades relacionadas;
-- nombres con espacios.
+- entradas vacías o formato incorrecto;
+- valores introducidos con tipos inesperados.
 
-### Separación de responsabilidades
+### Organización del código
 
-Las vistas realizan:
+Las vistas contienen entrada por consola, presentación, búsqueda, creación y modificación de modelos. No existe una capa de servicios ni un repositorio independiente.
 
-- entrada de datos;
-- presentación;
-- modificación de modelos;
-- cálculos;
-- búsquedas;
-- asociaciones.
+Esto hace que agregar una interfaz gráfica o reemplazar la persistencia requiera modificar varias clases relacionadas.
 
-Sería recomendable separar:
+### Construcción y pruebas
 
-- servicios;
-- repositorios;
-- controladores;
-- capa de presentación.
+El proyecto no contiene:
 
-### Cierre de recursos
+- Maven o Gradle;
+- JUnit u otra biblioteca de pruebas;
+- scripts de ejecución;
+- CI/CD;
+- configuración Docker;
+- documentación en `README.md`.
 
-`AlmacenamientoJSON.guardar()` cierra manualmente el `BufferedWriter`.
+### Seguridad y compatibilidad
 
-Usar `try-with-resources` reduciría fugas de recursos:
+- No hay control de permisos o autenticación.
+- Los datos se almacenan en texto plano en `agencia.json`.
+- El binario puede ser sensible a cambios de versión de las clases.
+- La dependencia Gson está enlazada manualmente como JAR local.
+- No existe una licencia declarada.
 
-```java
-/*try (BufferedWriter writer =
-         Files.newBufferedWriter(...)) {
-    gson.toJson(documento, writer);
-}
+## 20. Mejoras recomendadas
 
- */
-```
+1. Añadir Maven o Gradle con Gson como dependencia declarada.
+2. Crear `README.md` con ejecución y requisitos.
+3. Incorporar JUnit y pruebas unitarias para modelos y reportes.
+4. Implementar correctamente los costos de todas las clases facturables.
+5. Corregir las fechas de inicio y fin de `ReservaHabitacion`.
+6. Separar entrada/salida de la lógica de negocio mediante servicios.
+7. Agregar constructor vacío seguro o factorías para la carga JSON.
+8. Centralizar validaciones y manejo de errores.
+9. Validar relaciones antes de eliminar entidades.
+10. Añadir un contrato estable para el formato JSON.
+11. Establecer una licencia de uso.
+12. Utilizar paquetes Java con nombres convencionales en minúscula.
+13. Agregar un identificador único a todas las entidades persistidas.
+14. Preparar un modo de ejecución reproducible desde cualquier directorio.
 
-## 18. Ejecución
+## 21. Glosario
 
-El proyecto no incluye Maven ni Gradle.
+| Término | Significado |
+|---|---|
+| Agencia | Contenedor principal de usuarios, destinos, transporte, planes y viajes |
+| Cliente | Usuario que participa en viajes |
+| Guía | Usuario especializado en acompañar actividades |
+| Participante | Relación entre un cliente y un viaje |
+| Municipio | Destino geográfico asociado a hoteles y actividades |
+| Trayecto | Ruta entre dos municipios |
+| Servicio de transporte | Transporte disponible para una ruta y un período |
+| Itinerario | Tramo concreto dentro de un viaje |
+| Reserva | Asignación de una habitación a un tramo |
+| Plan | Conjunto organizado de actividades |
+| Plan contratado | Plan incluido en un viaje |
+| Viaje | Contratación que agrupa participantes, tramos y planes |
+| Agendable | Contrato para objetos con intervalo de fechas |
+| Facturable | Contrato para objetos que pueden calcular un costo |
 
-Desde la raíz del proyecto:
+## 22. Resumen ejecutivo
 
-```bash
-mkdir -p out
+El proyecto actual es una aplicación Java de consola con modelo de dominio completo, persistencia local dual y doce reportes. Está diseñado como un ejercicio funcional de relaciones entre objetos, herencia, polimorfismo, serialización y manejo de colecciones.
 
-javac -cp Libs/gson-2.3.1.jar \
-      -d out \
-      $(find src -name "*.java")
-
-java -cp "out:Libs/gson-2.3.1.jar" Main
-```
-
-En Windows, el separador del classpath es `;`:
-
-```bat
-javac -cp Libs/gson-2.3.1.jar -d out src/*.java src/Interfaces/*.java src/Modelos/*.java src/Persistencia/*.java src/Vistas/*.java
-java -cp "out;Libs/gson-2.3.1.jar" Main
-```
-
-El proyecto también puede ejecutarse desde IntelliJ:
-
-1. Abrir `AgenciaViajes.iml`.
-2. Configurar `src` como source root.
-3. Agregar `Libs/gson-2.3.1.jar` al classpath.
-4. Ejecutar `src/Main.java`.
-
-Los datos se leen y escriben desde el directorio desde el cual se ejecuta Java.
-
+Su principal fortaleza es la representación detallada del proceso turístico: usuarios, destinos, hoteles, transporte, planes y viajes. Sus principales pendientes son la construcción automática, las pruebas, las validaciones, los cálculos facturables y la simplificación de la persistencia JSON.
