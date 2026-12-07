@@ -716,22 +716,6 @@ El proyecto no contiene:
 - La dependencia Gson está enlazada manualmente como JAR local.
 - No existe una licencia declarada.
 
-## 20. Mejoras recomendadas
-
-1. Añadir Maven o Gradle con Gson como dependencia declarada.
-2. Crear `README.md` con ejecución y requisitos.
-3. Incorporar JUnit y pruebas unitarias para modelos y reportes.
-4. Implementar correctamente los costos de todas las clases facturables.
-5. Corregir las fechas de inicio y fin de `ReservaHabitacion`.
-6. Separar entrada/salida de la lógica de negocio mediante servicios.
-7. Agregar constructor vacío seguro o factorías para la carga JSON.
-8. Centralizar validaciones y manejo de errores.
-9. Validar relaciones antes de eliminar entidades.
-10. Añadir un contrato estable para el formato JSON.
-11. Establecer una licencia de uso.
-12. Utilizar paquetes Java con nombres convencionales en minúscula.
-13. Agregar un identificador único a todas las entidades persistidas.
-14. Preparar un modo de ejecución reproducible desde cualquier directorio.
 
 ## 21. Glosario
 
