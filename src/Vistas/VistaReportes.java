@@ -123,7 +123,7 @@ public class VistaReportes {
     public double reporte1() {
         int sumaActividades = 0;
         int totalPlanes = 0;
-        double respuesta;
+
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             if (this.tieneAereoYTerrestre(actual)) {
                 for (PlanContratado pc : actual.getMisPlanesContratados()) {
@@ -134,9 +134,10 @@ public class VistaReportes {
                 }
             }
         }
-        respuesta = sumaActividades * totalPlanes;
+
         if (totalPlanes == 0) return 0;
-        return respuesta;
+        return  sumaActividades * totalPlanes;
+
     }
 
     public double reporte2(int idAerolinea) {
@@ -217,7 +218,7 @@ public class VistaReportes {
                     cumplePlan = true;
                 }
             }
-            if (cumplePlan==true) {
+            if (cumplePlan) {
                 for (ItinerarioTransporte Itinerarioactual : actual.getMisItinerariosTransporte()) {
                     for (ReservaHabitacion ReservaActual : Itinerarioactual.getMisReservas()) {
                         if (ReservaActual.getMiHabitacion() != null && ReservaActual.getMiHabitacion().getMiHotel() != null) {
@@ -236,7 +237,7 @@ public class VistaReportes {
     public double reporte6() {
         int sumaTrayectos = 0;
         int totalViajes = 0;
-        double respuesta = 0;
+
         for (Usuario actual : this.laAgencia.getMisUsuarios()) {
             if (actual instanceof Cliente) {
                 LinkedList<Viaje> viajes = this.viajesDeCliente((Cliente) actual);
@@ -248,13 +249,12 @@ public class VistaReportes {
                 }
             }
         }
-        respuesta = sumaTrayectos/totalViajes;
         if (totalViajes == 0) return 0;
-        return respuesta;
+        return (double)sumaTrayectos/totalViajes;
     }
 
     public int reporte7() {
-        int maximo = Integer.MIN_VALUE;
+        int maximo = 0;
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             boolean tieneTerrestre = false;
             for (ItinerarioTransporte actual1: actual.getMisItinerariosTransporte()) {
@@ -351,7 +351,7 @@ public class VistaReportes {
     public double reporte11() {
         LinkedList<Hotel> hoteles = new LinkedList<>();
         int totalReservas = 0;
-        double respuesta = 0;
+
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             if (this.tieneAereoYTerrestre(actual)) {
                 for (ItinerarioTransporte actual1 : actual.getMisItinerariosTransporte()) {
@@ -367,9 +367,9 @@ public class VistaReportes {
                 }
             }
         }
-        respuesta = totalReservas / hoteles.size();
+
         if (hoteles.size() == 0) return 0;
-        return respuesta;
+        return (double) totalReservas / hoteles.size();
     }
 
    public Cliente ClienteMasViajes() {

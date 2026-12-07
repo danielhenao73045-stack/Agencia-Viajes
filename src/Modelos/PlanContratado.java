@@ -52,6 +52,6 @@ public class PlanContratado implements Serializable, Facturable {
 
     @Override
     public double calcularCosto() {
-        return 0;
+        return this.costo;
     }
 }

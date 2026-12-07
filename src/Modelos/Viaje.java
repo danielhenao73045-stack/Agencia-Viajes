@@ -265,6 +265,25 @@ public class Viaje implements Serializable, Agendable, Facturable {
 
     @Override
     public double calcularCosto() {
-        return 0;
+        double total = 0;
+        if (this.misPlanesContratados != null) {
+            for (PlanContratado pc : this.misPlanesContratados) {
+                if (pc != null) total += pc.calcularCosto();
+            }
+        }
+        if (this.misItinerariosTransporte != null) {
+            for (ItinerarioTransporte it : this.misItinerariosTransporte) {
+                if (it == null) continue;
+                if (it.getMiServicioTransporte() != null) {
+                    total += it.getMiServicioTransporte().calcularCosto();
+                }
+                if (it.getMisReservas() != null) {
+                    for (ReservaHabitacion r : it.getMisReservas()) {
+                        if (r != null) total += r.calcularCosto();
+                    }
+                }
+            }
+        }
+        return total;
     }
 }

@@ -49,6 +49,6 @@ public class ServicioTransporte implements Serializable, Agendable, Facturable {
 
     @Override
     public double calcularCosto() {
-        return 0;
+        return this.costo != null ? this.costo : 0;
     }
 }
