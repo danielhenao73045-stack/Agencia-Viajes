@@ -4,7 +4,7 @@ import Modelos.*;
 
 import java.util.LinkedList;
 import java.util.Scanner;
-import java.util.concurrent.atomic.AtomicBoolean;
+
 
 public class VistaReportes {
     Agencia laAgencia;
