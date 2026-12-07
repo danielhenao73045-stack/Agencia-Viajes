@@ -384,25 +384,38 @@ Recibe el ID de una aerolínea y el ID de un municipio. Cuenta los clientes que 
 ### Codificación
 
 ```java
-public int reporte8(int idAerolinea, int idMunicipio) {
+   public int reporte8(int idAerolinea, int idMunicipio) {
     int conteo = 0;
-
     for (Usuario actual : this.laAgencia.getMisUsuarios()) {
         if (actual instanceof Cliente) {
             boolean usoAerolinea = false;
             boolean hizoActividadMunicipio = false;
-
             for (Viaje v : this.viajesDeCliente((Cliente) actual)) {
-                // Busca itinerarios con la aeronave de la aerolínea solicitada.
-                // Busca planes con actividades del municipio solicitado.
+                for (ItinerarioTransporte actual1 : v.getMisItinerariosTransporte()) {
+                    if (actual1.getMiServicioTransporte() != null && actual1.getMiServicioTransporte().getMiVehiculo() instanceof Aeronave) {
+                        Aeronave aux = (Aeronave) actual1.getMiServicioTransporte().getMiVehiculo();
+                        if (aux.getMiAerolinea() != null && aux.getMiAerolinea().getId() == idAerolinea) {
+                            usoAerolinea = true;
+                        }
+                    }
+                }
+                for (PlanContratado pc : v.getMisPlanesContratados()) {
+                    if (pc.getMiPlan() != null) {
+                        for (PlanActividad pa : pc.getMiPlan().getMisPlanActividades()) {
+                            if (pa.getMiActividadTuristica() != null
+                                    && pa.getMiActividadTuristica().getMiMunicipio() != null
+                                    && pa.getMiActividadTuristica().getMiMunicipio().getId() == idMunicipio) {
+                                hizoActividadMunicipio = true;
+                            }
+                        }
+                    }
+                }
             }
-
             if (usoAerolinea && hizoActividadMunicipio) {
                 conteo++;
             }
         }
     }
-
     return conteo;
 }
 ```

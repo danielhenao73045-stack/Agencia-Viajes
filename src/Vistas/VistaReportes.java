@@ -121,6 +121,7 @@ public class VistaReportes {
     public double reporte1() {
         int sumaActividades = 0;
         int totalPlanes = 0;
+        double respuesta;
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             if (this.tieneAereoYTerrestre(actual)) {
                 for (PlanContratado pc : actual.getMisPlanesContratados()) {
@@ -131,8 +132,9 @@ public class VistaReportes {
                 }
             }
         }
+        respuesta = sumaActividades * totalPlanes;
         if (totalPlanes == 0) return 0;
-        return (double) sumaActividades / totalPlanes;
+        return respuesta;
     }
 
     public double reporte2(int idAerolinea) {
@@ -161,7 +163,6 @@ public class VistaReportes {
             }
         }
         if (hotelMenor == null) return 0;
-
         int contador = 0;
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             boolean tieneActividad = false;
@@ -196,11 +197,9 @@ public class VistaReportes {
         if (!(u instanceof Cliente)) return 0;
         double suma = 0;
         for (Viaje actual : this.viajesDeCliente((Cliente) u)) {
-            for (ItinerarioTransporte it : actual.getMisItinerariosTransporte()) {
-                if (it.getMiServicioTransporte() != null
-                        && it.getMiServicioTransporte().getMiVehiculo() instanceof Aeronave
-                        && it.getMiServicioTransporte().getCosto() != null) {
-                    suma += it.getMiServicioTransporte().getCosto();
+            for (ItinerarioTransporte actual1 : actual.getMisItinerariosTransporte()) {
+                if (actual1.getMiServicioTransporte() != null && actual1.getMiServicioTransporte().getMiVehiculo() instanceof Aeronave  && actual1.getMiServicioTransporte().getCosto() != null) {
+                    suma += actual1.getMiServicioTransporte().getCosto();
                 }
             }
         }
@@ -211,16 +210,16 @@ public class VistaReportes {
         LinkedList<Hotel> respuesta = new LinkedList<>();
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             boolean cumplePlan = false;
-            for (PlanContratado pc : actual.getMisPlanesContratados()) {
-                if (pc.getMiPlan() != null && pc.getMiPlan().getMisPlanActividades().size() >= 3) {
+            for (PlanContratado actual1 : actual.getMisPlanesContratados()) {
+                if (actual1.getMiPlan() != null && actual1.getMiPlan().getMisPlanActividades().size() >= 3) {
                     cumplePlan = true;
                 }
             }
-            if (cumplePlan) {
-                for (ItinerarioTransporte it : actual.getMisItinerariosTransporte()) {
-                    for (ReservaHabitacion res : it.getMisReservas()) {
-                        if (res.getMiHabitacion() != null && res.getMiHabitacion().getMiHotel() != null) {
-                            Hotel h = res.getMiHabitacion().getMiHotel();
+            if (cumplePlan==true) {
+                for (ItinerarioTransporte Itinerarioactual : actual.getMisItinerariosTransporte()) {
+                    for (ReservaHabitacion ReservaActual : Itinerarioactual.getMisReservas()) {
+                        if (ReservaActual.getMiHabitacion() != null && ReservaActual.getMiHabitacion().getMiHotel() != null) {
+                            Hotel h = ReservaActual.getMiHabitacion().getMiHotel();
                             if (!respuesta.contains(h)) {
                                 respuesta.add(h);
                             }
@@ -235,6 +234,7 @@ public class VistaReportes {
     public double reporte6() {
         int sumaTrayectos = 0;
         int totalViajes = 0;
+        double respuesta = 0;
         for (Usuario actual : this.laAgencia.getMisUsuarios()) {
             if (actual instanceof Cliente) {
                 LinkedList<Viaje> viajes = this.viajesDeCliente((Cliente) actual);
@@ -246,23 +246,24 @@ public class VistaReportes {
                 }
             }
         }
+        respuesta = sumaTrayectos/totalViajes;
         if (totalViajes == 0) return 0;
-        return (double) sumaTrayectos / totalViajes;
+        return respuesta;
     }
 
     public int reporte7() {
-        int maximo = 0;
+        int maximo = Integer.MIN_VALUE;
         for (Viaje actual : this.laAgencia.getMisViajes()) {
             boolean tieneTerrestre = false;
-            for (ItinerarioTransporte it : actual.getMisItinerariosTransporte()) {
-                if (it.getMiServicioTransporte() != null && it.getMiServicioTransporte().getMiVehiculo() instanceof Carro) {
+            for (ItinerarioTransporte actual1: actual.getMisItinerariosTransporte()) {
+                if (actual1.getMiServicioTransporte() != null && actual1.getMiServicioTransporte().getMiVehiculo() instanceof Carro) {
                     tieneTerrestre = true;
                 }
             }
-            if (tieneTerrestre) {
-                for (PlanContratado pc : actual.getMisPlanesContratados()) {
-                    if (pc.getMiPlan() != null) {
-                        int cantidad = pc.getMiPlan().getMisPlanActividades().size();
+            if (tieneTerrestre == true) {
+                for (PlanContratado PlanActual : actual.getMisPlanesContratados()) {
+                    if (PlanActual.getMiPlan() != null) {
+                        int cantidad = PlanActual.getMiPlan().getMisPlanActividades().size();
                         if (cantidad > maximo) {
                             maximo = cantidad;
                         }
@@ -280,9 +281,9 @@ public class VistaReportes {
                 boolean usoAerolinea = false;
                 boolean hizoActividadMunicipio = false;
                 for (Viaje v : this.viajesDeCliente((Cliente) actual)) {
-                    for (ItinerarioTransporte it : v.getMisItinerariosTransporte()) {
-                        if (it.getMiServicioTransporte() != null && it.getMiServicioTransporte().getMiVehiculo() instanceof Aeronave) {
-                            Aeronave aux = (Aeronave) it.getMiServicioTransporte().getMiVehiculo();
+                    for (ItinerarioTransporte actual1 : v.getMisItinerariosTransporte()) {
+                        if (actual1.getMiServicioTransporte() != null && actual1.getMiServicioTransporte().getMiVehiculo() instanceof Aeronave) {
+                            Aeronave aux = (Aeronave) actual1.getMiServicioTransporte().getMiVehiculo();
                             if (aux.getMiAerolinea() != null && aux.getMiAerolinea().getId() == idAerolinea) {
                                 usoAerolinea = true;
                             }
