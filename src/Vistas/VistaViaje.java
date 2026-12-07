@@ -19,7 +19,8 @@ public class VistaViaje {
         int opcion = 0;
         while (bandera) {
             try {
-                System.out.println("\n--- Gestion de Viajes ---");
+                System.out.println();
+                System.out.println("--- Gestion de Viajes ---");
                 System.out.println("1. Listar viajes");
                 System.out.println("2. Buscar viaje");
                 System.out.println("3. Crear viaje");
@@ -392,7 +393,8 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         while (bandera) {
             try {
-                System.out.println("\n--- Participantes ---");
+                System.out.println();
+                System.out.println("--- Participantes ---");
                 System.out.println("1. Listar participantes de un viaje");
                 System.out.println("2. Buscar participante");
                 System.out.println("3. Agregar participante a un viaje");
@@ -539,7 +541,8 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         while (bandera) {
             try {
-                System.out.println("\n--- Tramos del viaje ---");
+                System.out.println();
+                System.out.println("--- Tramos del viaje ---");
                 System.out.println("1. Listar tramos de un viaje");
                 System.out.println("2. Buscar tramo");
                 System.out.println("3. Agregar tramo a un viaje");
@@ -684,7 +687,8 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         while (bandera) {
             try {
-                System.out.println("\n--- Reservas de habitaciones ---");
+                System.out.println();
+                System.out.println("--- Reservas de habitaciones ---");
                 System.out.println("1. Listar reservas de un viaje");
                 System.out.println("2. Buscar reserva");
                 System.out.println("3. Reservar habitacion en un tramo");
@@ -852,7 +856,8 @@ public class VistaViaje {
         Scanner lector = new Scanner(System.in);
         while (bandera) {
             try {
-                System.out.println("\n--- Planes contratados ---");
+                System.out.println();
+                System.out.println("--- Planes contratados ---");
                 System.out.println("1. Listar planes contratados de un viaje");
                 System.out.println("2. Buscar plan contratado");
                 System.out.println("3. Contratar plan en un viaje");
